@@ -1,0 +1,10 @@
+services:
+  safba:
+    build: .
+    container_name: safba-app
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    volumes:
+      - ./data/uploads:/app/data/uploads

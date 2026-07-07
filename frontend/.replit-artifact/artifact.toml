@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "SAFBA — سامانه فروش برق ایران"
+version = "1.0.0"
+id = "artifacts/safba"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19413
+
+[services.development]
+run = "pnpm --filter @workspace/safba run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/safba", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/safba/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19413"
+BASE_PATH = "/"

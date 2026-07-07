@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت سافبا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin-styles.css">
+</head>
+<body>
+  <main class="shell" style="padding:28px 0">
+    <div class="brand" style="margin-bottom:18px"><div class="bolt">⚡</div><div><strong>پنل مدیریت سافبا</strong><span>SAFBA ADMIN</span></div></div>
+
+    <form id="login" class="card login-card">
+      <h1 class="section-title">ورود مدیر</h1>
+      <div class="field"><label>نام کاربری</label><input name="username" value="admin"></div>
+      <div class="field"><label>رمز عبور</label><input name="password" type="password" value="admin12345"></div>
+      <div class="actions"><button class="btn" type="submit">ورود</button><a class="btn secondary" href="/">بازگشت به سایت</a></div>
+      <p class="hint">در اولین استقرار، رمز پیش‌فرض را تغییر دهید و `SESSION_SECRET` اختصاصی تنظیم کنید.</p>
+    </form>
+
+    <section id="dashboard" style="display:none">
+      <div class="card">
+        <h2 class="section-title">ضرایب و اطلاعات سامانه</h2>
+        <form id="settingsForm" class="grid">
+          <div class="field"><label>نرخ عادی</label><input name="marketRateNormal" type="number"></div>
+          <div class="field"><label>نرخ اوج</label><input name="marketRatePeak" type="number"></div>
+          <div class="field"><label>نرخ کم‌باری</label><input name="marketRateLow" type="number"></div>
+          <div class="field"><label>نام شرکت</label><input name="companyName"></div>
+          <div class="field"><label>شماره تماس</label><input name="directPhone"></div>
+          <div class="field"><label>شماره مجوز</label><input name="licenseNumber"></div>
+          <div class="field full"><label>توضیح قابل نمایش برای مجوز</label><textarea name="licenseDescription" placeholder="متنی که در صفحه مجوز و اعتبار نمایش داده می‌شود"></textarea></div>
+          <div class="field full">
+            <label>تصویر پروانه خرده‌فروشی برق</label>
+            <input name="licenseImage" type="file" accept="image/jpeg,image/png,image/webp">
+            <img id="licensePreview" class="admin-preview" alt="تصویر فعلی پروانه" style="display:none">
+            <label class="check-row admin-check"><input name="licenseImageDelete" type="checkbox"> حذف تصویر فعلی پروانه از سایت</label>
+          </div>
+          <div class="actions"><button class="btn gold" type="submit">ذخیره تنظیمات</button><button class="btn secondary" id="logout" type="button">خروج</button></div>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2 class="section-title">فرم‌های ثبت‌شده</h2>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>کد</th><th>تاریخ</th><th>نام</th><th>تماس</th><th>قبض</th><th>مصرف</th><th>صرفه‌جویی</th><th>نوع</th><th>وضعیت</th><th>یادداشت</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>
