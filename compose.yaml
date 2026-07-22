@@ -8,3 +8,4 @@ services:
       - .env
     volumes:
       - ./data/uploads:/app/data/uploads
+      - ./download:/app/download

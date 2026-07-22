@@ -15,6 +15,6 @@ RUN npm install --omit=dev
 COPY server.js ./
 COPY admin-public ./admin-public
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
-RUN mkdir -p /app/data/uploads
+RUN mkdir -p /app/data/uploads /app/download
 EXPOSE 3000
 CMD ["node", "server.js"]

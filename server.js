@@ -15,10 +15,12 @@ const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(48).toSt
 const COOKIE_SECURE = process.env.COOKIE_SECURE === "true";
 const DATABASE_URL = process.env.DATABASE_URL || "postgres://safba:safba@127.0.0.1:5432/safba";
 const UPLOAD_DIR = path.join(__dirname, "data", "uploads");
+const DOWNLOAD_DIR = path.join(__dirname, "download");
 const FRONTEND_DIR = path.join(__dirname, "frontend", "dist", "public");
 const ADMIN_DIR = path.join(__dirname, "admin-public");
 
 await mkdir(UPLOAD_DIR, { recursive: true });
+await mkdir(DOWNLOAD_DIR, { recursive: true });
 
 const db = new Pool({
   connectionString: DATABASE_URL,
@@ -337,6 +339,7 @@ const mime = {
   ".ico": "image/x-icon",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".apk": "application/vnd.android.package-archive",
 };
 
 function safeStaticPath(root, requestPath) {
@@ -351,6 +354,19 @@ async function serveFile(res, fullPath) {
 }
 
 async function serveStatic(req, res, url) {
+  if (url.pathname.startsWith("/download/")) {
+    const fullPath = safeStaticPath(__dirname, url.pathname);
+    if (!fullPath) {
+      res.writeHead(403);
+      return res.end("Forbidden");
+    }
+    if (!existsSync(fullPath)) {
+      res.writeHead(404);
+      return res.end("Not found");
+    }
+    return await serveFile(res, fullPath);
+  }
+
   if (url.pathname.startsWith("/uploads/")) {
     const fullPath = safeStaticPath(path.join(__dirname, "data"), url.pathname);
     if (!fullPath) {

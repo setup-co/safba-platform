@@ -11,6 +11,8 @@ data/*.sqlite
 data/*.sqlite-*
 data/uploads/*
 !.gitkeep
+download/*
+!download/.gitkeep
 .env
 *.log
 *.tar
