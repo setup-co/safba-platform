@@ -11,7 +11,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final String BASE_URL = "https://vigilan.ir";
+    private static final String BASE_URL = "https://safba.ir";
     private WebView webView;
 
     @Override
