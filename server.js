@@ -222,8 +222,13 @@ async function handleApi(req, res, url) {
     const body = await readJson(req);
     const isBlank = (value) => value === undefined || value === null || String(value).trim() === "";
     const isContactRequest = body.source === "contact";
+    const isSolarRequest = body.source === "solar";
 
-    if (isContactRequest) {
+    if (isSolarRequest) {
+      if (isBlank(body.contactName) || isBlank(body.phone)) {
+        return send(res, 422, { error: "نام و شماره تماس برای درخواست نیروگاه خورشیدی الزامی است" });
+      }
+    } else if (isContactRequest) {
       if (isBlank(body.phone) || isBlank(body.billId) || isBlank(body.demandKw) || isBlank(body.consumptionKwh)) {
         return send(res, 422, { error: "شماره تماس، شناسه قبض، قدرت قراردادی و مصرف انرژی ماهانه الزامی هستند" });
       }
@@ -235,13 +240,17 @@ async function handleApi(req, res, url) {
       ...body,
       currentTotalRial: Number(body.currentTotalRial || 0),
       effectiveRate: Number(body.effectiveRate || 0),
-      subscriberType: body.subscriberType || (isContactRequest ? "consultation" : "industrial"),
-      voltage: body.voltage || (isContactRequest ? "unknown" : "med"),
+      subscriberType: body.subscriberType || (isSolarRequest ? "solar" : isContactRequest ? "consultation" : "industrial"),
+      voltage: body.voltage || (isContactRequest || isSolarRequest ? "unknown" : "med"),
     };
     const result = calculate(normalized, await settings());
     const billImagePath = await saveBase64Image(body.billImageDataUrl);
     const note = [
       isContactRequest ? "درخواست مشاوره از صفحه تماس با ما" : "",
+      isSolarRequest ? "درخواست احداث نیروگاه خورشیدی" : "",
+      isSolarRequest && body.city ? `شهر/استان: ${body.city}` : "",
+      isSolarRequest && body.requestedCapacityKwp ? `ظرفیت درخواستی: ${body.requestedCapacityKwp} kWp` : "",
+      isSolarRequest && body.locations ? `مشخصات محل احداث: ${JSON.stringify(body.locations)}` : "",
       body.note || "",
     ].filter(Boolean).join("\n");
     const insert = await db.query(`
@@ -256,7 +265,7 @@ async function handleApi(req, res, url) {
       ) RETURNING id
     `, [
       body.contactName || "", body.source || "calculator", body.billId || "", body.phone, normalized.subscriberType, normalized.voltage,
-      Number(body.consumptionKwh), normalized.currentTotalRial, normalized.effectiveRate,
+      Number(body.consumptionKwh || 0), normalized.currentTotalRial, normalized.effectiveRate,
       Number(body.peakKwh || 0), Number(body.midKwh || 0), Number(body.lowKwh || 0), Number(body.demandKw || 0),
       body.period || "", body.article16Enabled ? true : false, Number(body.article16Kwh || 0), Number(body.article16Rials || 0),
       billImagePath, JSON.stringify(result), note,

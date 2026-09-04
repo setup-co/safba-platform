@@ -43,7 +43,7 @@ async function loadRows() {
       <td dir="ltr">${item.bill_id || "-"}</td>
       <td>${fa.format(item.consumption_kwh)} kWh</td>
       <td><span class="pill">${fa.format(Math.round(item.calculation.saving))} ریال</span></td>
-      <td>${item.source === "contact" ? "مشاوره" : "محاسبه"}</td>
+      <td>${item.source === "solar" ? "خورشیدی" : item.source === "contact" ? "مشاوره" : "محاسبه"}</td>
       <td>
         <select data-id="${item.id}" class="status">
           ${["new","called","contracting","closed"].map((status) => `<option ${item.status === status ? "selected" : ""}>${status}</option>`).join("")}
