@@ -749,9 +749,9 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
 
   <!-- Hidden inputs (operator-only, not visible to subscriber) -->
   <div style="display:none;">
-    <input type="number" id="r-nor" value="4200">
-    <input type="number" id="r-pk"  value="4200">
-    <input type="number" id="r-lo"  value="4200">
+    <input type="number" id="r-nor" value="4300">
+    <input type="number" id="r-pk"  value="4300">
+    <input type="number" id="r-lo"  value="4300">
     <input type="number" id="p-pk"  value="0">
     <input type="number" id="p-mid" value="0">
     <input type="number" id="p-lo"  value="0">
@@ -1199,9 +1199,7 @@ function genReport(){
         <!-- فلش ۱ -->
         <div style="display:flex;flex-direction:column;align-items:center;padding:2px 0;">
           <div style="width:2px;height:12px;background:rgba(245,166,35,0.4);"></div>
-          <div style="font-size:20px;color:#F5A623;line-height:1.2;">↓</div>
-          <div style="font-size:9px;color:rgba(245,166,35,0.6);letter-spacing:1px;">زیرمجموعه</div>
-          <div style="font-size:20px;color:#F5A623;line-height:1.2;">↓</div>
+          <div style="font-size:20px;color:#F5A623;line-height:1.2;">↑</div><div style="font-size:9px;color:rgba(245,166,35,0.6);letter-spacing:1px;">زیرمجموعه</div><div style="font-size:20px;color:#F5A623;line-height:1.2;">↑</div>
           <div style="width:2px;height:12px;background:rgba(245,166,35,0.4);"></div>
         </div>
 
@@ -2257,14 +2255,63 @@ window.showSection = function(name, btn) {
 
 <script>
 (function(){
+  const faDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arDigits = '٠١٢٣٤٥٦٧٨٩';
+  const visibleNumericIds = [
+    'cons','total','c-peak','c-nor','c-low','eff-rate','demand','art16-kwh','art16-rials',
+    'sol-cap-req','land-l','land-w','roof-l','roof-w','shed-l','shed-w','shed-count','home-l','home-w'
+  ];
+  const normalizeDigits = (value) => String(value || '')
+    .replace(/[۰-۹]/g, (d) => String(faDigits.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(arDigits.indexOf(d)));
+  const cleanNumber = (value) => normalizeDigits(value).replace(/,/g, '').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+  const formatNumber = (value) => {
+    const clean = cleanNumber(value);
+    if (!clean) return '';
+    const [integer, decimal] = clean.split('.');
+    const grouped = Number(integer || 0).toLocaleString('fa-IR');
+    return decimal === undefined ? grouped : grouped + '.' + decimal;
+  };
+  const setDisplayNumber = (id, value) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const numeric = Number(value) || 0;
+    el.dataset.raw = String(Math.round(numeric * 1000) / 1000);
+    el.value = formatNumber(el.dataset.raw);
+  };
   const num = (id) => {
     const el = document.getElementById(id);
     if (!el) return 0;
-    const raw = el.dataset && el.dataset.raw ? el.dataset.raw : String(el.value || '').replace(/[^0-9.]/g, '');
+    const raw = el.dataset && el.dataset.raw ? el.dataset.raw : cleanNumber(el.value);
     return Number(raw) || 0;
   };
   const val = (id) => (document.getElementById(id)?.value || '').trim();
   const checked = (id) => Boolean(document.getElementById(id)?.checked);
+
+  window.fmt = function(n){ return Math.round(Number(n) || 0).toLocaleString('fa-IR'); };
+  window.getRialVal = num;
+  window.SafbaNumbers = { num, formatNumber, setDisplayNumber };
+
+  function bindNumberFormatting(){
+    visibleNumericIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.safbaNumericBound) return;
+      el.dataset.safbaNumericBound = '1';
+      if (el.type === 'number') el.type = 'text';
+      el.inputMode = 'decimal';
+      if (el.value) setDisplayNumber(id, num(id) || cleanNumber(el.value));
+      el.addEventListener('input', () => {
+        const oldLength = el.value.length;
+        const clean = cleanNumber(el.value);
+        el.dataset.raw = clean;
+        el.value = formatNumber(clean);
+        try {
+          const delta = el.value.length - oldLength;
+          el.setSelectionRange(Math.max(0, el.selectionStart + delta), Math.max(0, el.selectionStart + delta));
+        } catch {}
+      });
+    });
+  }
 
   async function postJson(url, payload) {
     const response = await fetch(url, {
@@ -2354,8 +2401,210 @@ window.showSection = function(name, btn) {
       return;
     }
 
-    if (typeof originalSolar === 'function') originalSolar();
+  if (typeof originalSolar === 'function') originalSolar();
   };
+
+  function visibleRateDefaults(){
+    const normal = num('r-nor') || 4300;
+    return {
+      normal,
+      peak: num('r-pk') || normal,
+      low: num('r-lo') || normal
+    };
+  }
+
+  window.calcMarketRate = function(){
+    const { normal, peak, low } = visibleRateDefaults();
+    const peakKwh = num('c-peak');
+    const midKwh = num('c-nor');
+    const lowKwh = num('c-low');
+    const splitTotal = peakKwh + midKwh + lowKwh;
+    const effective = splitTotal > 0 ? ((peakKwh * peak) + (midKwh * normal) + (lowKwh * low)) / splitTotal : normal;
+    const liveRate = document.getElementById('live-rate');
+    if (liveRate) liveRate.textContent = window.fmt(effective);
+    return effective;
+  };
+
+  window.autoFill = function(){
+    const peakKwh = num('c-peak');
+    const midKwh = num('c-nor');
+    const lowKwh = num('c-low');
+    const splitTotal = peakKwh + midKwh + lowKwh;
+    if (splitTotal > 0 && !num('cons')) setDisplayNumber('cons', splitTotal);
+    const total = splitTotal || num('cons');
+    if (total > 0) {
+      const pPk = document.getElementById('p-pk');
+      const pMid = document.getElementById('p-mid');
+      const pLo = document.getElementById('p-lo');
+      if (pPk) pPk.value = ((peakKwh / total) * 100).toFixed(2);
+      if (pMid) pMid.value = ((midKwh / total) * 100).toFixed(2);
+      if (pLo) pLo.value = ((lowKwh / total) * 100).toFixed(2);
+    }
+    window.calcMarketRate();
+  };
+
+  window.goStep2 = function(){
+    const consumption = num('cons');
+    const total = num('total');
+    const effective = num('eff-rate') || (consumption > 0 ? total / consumption : 0);
+    if (!consumption || !total || !effective) {
+      alert('لطفاً مصرف، مبلغ کل و نرخ مؤثر قبض را کامل وارد کنید.');
+      return;
+    }
+    setDisplayNumber('eff-rate', effective);
+    window.autoFill();
+    if (typeof window.showStep === 'function') window.showStep(2);
+  };
+
+  window.genReport = function(){
+    const consumption = num('cons');
+    const total = num('total');
+    if (!consumption || !total) {
+      alert('لطفاً ابتدا اطلاعات قبض را کامل کنید.');
+      return;
+    }
+
+    const { normal, peak, low } = visibleRateDefaults();
+    const peakKwh = num('c-peak');
+    const midKwh = num('c-nor');
+    const lowKwh = num('c-low');
+    const splitTotal = peakKwh + midKwh + lowKwh;
+    const marketRate = splitTotal > 0 ? ((peakKwh * peak) + (midKwh * normal) + (lowKwh * low)) / splitTotal : normal;
+    const marketCost = consumption * marketRate;
+    const currentRate = num('eff-rate') || (total / consumption);
+    const saving = total - marketCost;
+    const savingPercent = total > 0 ? (saving / total) * 100 : 0;
+    const annualSaving = saving * 12;
+    const subType = val('sub-type') || 'industrial';
+    const period = val('period');
+    const subNames = { industrial:'صنعتی', commercial:'تجاری', agricultural:'کشاورزی', government:'دولتی', hospital:'درمانی', other:'عمومی' };
+    const setText = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    setText('r-sav', window.fmt(saving));
+    setText('r-pct', savingPercent.toFixed(1).replace('.', '٫') + '٪ کاهش هزینه');
+    setText('r-cur', window.fmt(total));
+    setText('r-mkt', window.fmt(marketCost));
+    setText('k1', window.fmt(currentRate));
+    setText('k2', 'نرخ قراردادی');
+    setText('k3', Math.round(savingPercent) + '٪');
+    setText('bl-c', window.fmt(currentRate) + ' ریال');
+    setText('bl-m', '');
+    setText('pr1', window.fmt(saving));
+    setText('pr3', window.fmt(saving * 3));
+    setText('pr6', window.fmt(saving * 6));
+    setText('pr12', window.fmt(annualSaving));
+
+    const savingLabel = saving > 0 ? '<strong>' + window.fmt(saving) + ' ریال</strong> در هر ماه' : 'جزئی';
+    const annualLabel = '<strong>' + window.fmt(annualSaving) + ' ریال</strong>';
+    const pctLabel = '<em>' + savingPercent.toFixed(1) + '٪</em>';
+    const recBody = document.getElementById('rec-body');
+    if (recBody) {
+      recBody.innerHTML = saving > 0
+        ? 'مشترک ' + (subNames[subType] || 'عمومی') + ' عزیز، بر اساس تحلیل قبض دوره <em>' + period + '</em>، هزینه انرژی شما با تعرفه فعلی <strong>' + window.fmt(total) + ' ریال</strong> در ماه است. '
+          + 'با انتقال خرید برق به بازار از طریق <em>سامانه فروش برق ایران (سافبا (SAFBA))</em>، این مبلغ به <strong>' + window.fmt(marketCost) + ' ریال</strong> کاهش می‌یابد؛ '
+          + 'یعنی صرفه‌جویی ' + savingLabel + ' یا ' + pctLabel + ' کاهش هزینه. '
+          + 'در افق یک سال، این عدد به ' + annualLabel + ' می‌رسد؛ سرمایه‌ای که می‌تواند در بهبود بهره‌وری یا توسعه کسب‌وکار شما به‌کار رود. '
+          + 'نرخ مؤثر فعلی شما <strong>' + window.fmt(currentRate) + ' ریال/kWh</strong> است، در حالی که شرکت گیتی‌فاز با ارائه <strong>نرخ رقابتی ویژه</strong> که پس از عقد قرارداد اعلام می‌شود، منافع فوق‌العاده‌ای برای مشترک به ارمغان می‌آورد. '
+          + 'مصرف انرژی با نرخ مصوب وزارت نیرو یعنی پرداخت اضافی ' + pctLabel + ' در هر دوره؛ توصیه قاطع ما آغاز همکاری هرچه سریع‌تر است.'
+        : 'بر اساس نرخ‌های تنظیم‌شده، در شرایط فعلی صرفه‌جویی مستقیم محاسبه نمی‌شود. با این حال، مزایای دیگر بازار برق مانند <em>ثبات قیمت، شفافیت قرارداد</em> و <em>دسترسی به انرژی سبز</em> می‌تواند برای شما ارزش‌آفرینی کند. پیشنهاد می‌کنیم با کارشناسان سامانه سافبا (SAFBA) مشورت کنید تا بهترین ساختار قرارداد متناسب با الگوی مصرف شما طراحی شود.';
+    }
+
+    setText('cta-s', saving > 0
+      ? 'با صرفه‌جویی سالانه ' + window.fmt(annualSaving) + ' ریال، هر روز تأخیر هزینه دارد. همین امروز با ما تماس بگیرید.'
+      : 'کارشناسان گیتی فاز آماده ارائه بهترین راهکار متناسب با مصرف شما هستند.');
+    setText('report-bill-id', val('bill-id') || '—');
+    setText('report-sub-phone', val('sub-phone') || '—');
+
+    const art16Wrap = document.getElementById('report-art16-wrap');
+    const art16Kwh = num('art16-kwh');
+    const art16Rials = num('art16-rials');
+    if (art16Wrap) {
+      if (checked('art16-yes') && (art16Kwh || art16Rials)) {
+        art16Wrap.style.display = 'block';
+        setText('report-art16-kwh', art16Kwh ? window.fmt(art16Kwh) : '—');
+        setText('report-art16-rials', art16Rials ? window.fmt(art16Rials) : '—');
+      } else {
+        art16Wrap.style.display = 'none';
+      }
+    }
+
+    const billImgWrap = document.getElementById('report-bill-img-wrap');
+    const billPreview = document.getElementById('report-bill-preview');
+    if (typeof uploadedBillDataUrl !== 'undefined' && uploadedBillDataUrl && billImgWrap && billPreview) {
+      billPreview.src = uploadedBillDataUrl;
+      billImgWrap.style.display = 'block';
+    } else if (billImgWrap) {
+      billImgWrap.style.display = 'none';
+    }
+
+    const mx = Math.max(currentRate, marketRate, 1);
+    const bfC = document.getElementById('bf-c');
+    const bfM = document.getElementById('bf-m');
+    if (bfC) bfC.style.width = (currentRate / mx * 100) + '%';
+    if (bfM) bfM.style.width = (marketRate / mx * 100) + '%';
+
+    if (typeof window.setStep === 'function') window.setStep(3);
+    const p3 = document.getElementById('p3');
+    if (p3) {
+      p3.style.display = 'block';
+      p3.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  };
+
+  const linkedTextRoots = new WeakMap();
+  function linkText(root, text, href, onClick){
+    if (!root) return;
+    const done = linkedTextRoots.get(root) || new Set();
+    if (done.has(text)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue.includes(text)) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement?.closest('a')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const parts = node.nodeValue.split(text);
+      const frag = document.createDocumentFragment();
+      parts.forEach((part, index) => {
+        if (part) frag.appendChild(document.createTextNode(part));
+        if (index < parts.length - 1) {
+          const a = document.createElement('a');
+          a.href = href;
+          a.textContent = text;
+          a.style.color = '#F5A623';
+          a.style.fontWeight = '800';
+          if (onClick) a.addEventListener('click', onClick);
+          frag.appendChild(a);
+        }
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    done.add(text);
+    linkedTextRoots.set(root, done);
+  }
+
+  function showLicense(event){
+    event.preventDefault();
+    const licenseTab = Array.from(document.querySelectorAll('.nav-tab')).find((tab) => tab.getAttribute('onclick')?.includes("'license'"));
+    if (typeof window.showSection === 'function') window.showSection('license', licenseTab || document.querySelector('.nav-tab'));
+    setTimeout(() => document.getElementById('sec-license')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }
+
+  function applyEmployerLinks(){
+    const about = document.getElementById('sec-about');
+    const license = document.getElementById('sec-license');
+    linkText(about, 'شرکت گیتی‌فاز', 'https://www.gitifaz.com/');
+    linkText(about, 'گیتی‌فاز', 'https://www.gitifaz.com/');
+    linkText(about, 'گروه توسعه انرژی گیتی نورد', 'https://www.gitifaz.com/');
+    linkText(about, 'پروانه رسمی خرده‌فروشی برق از وزارت نیرو', '#sec-license', showLicense);
+    linkText(license, 'گروه توسعه انرژی گیتی نورد', 'https://www.gitifaz.com/');
+  }
 
   async function applyServerSettings(){
     try {
@@ -2388,8 +2637,14 @@ window.showSection = function(name, btn) {
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyServerSettings);
+    document.addEventListener('DOMContentLoaded', () => {
+      bindNumberFormatting();
+      applyEmployerLinks();
+      applyServerSettings();
+    });
   } else {
+    bindNumberFormatting();
+    applyEmployerLinks();
     applyServerSettings();
   }
 })();

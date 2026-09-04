@@ -84,9 +84,9 @@ await ensureColumn("consultations", "contact_name", "TEXT");
 await ensureColumn("consultations", "source", "TEXT DEFAULT 'calculator'");
 
 const defaultSettings = {
-  marketRateNormal: 4200,
-  marketRatePeak: 4200,
-  marketRateLow: 4200,
+  marketRateNormal: 4300,
+  marketRatePeak: 4300,
+  marketRateLow: 4300,
   companyName: "گیتی‌فاز",
   directPhone: "021-88385634",
   licenseNumber: "۴۲۱-۱۴۰۴-۱۸۶۱",
