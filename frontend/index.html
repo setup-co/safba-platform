@@ -2311,10 +2311,23 @@ window.showSection = function(name, btn) {
   textarea {
     width: 100%;
     min-height: 42px;
+    color: #eef3ff !important;
+    -webkit-text-fill-color: #eef3ff !important;
+    caret-color: #00c8e0;
     border-radius: 10px !important;
     border-color: rgba(120,170,240,.22) !important;
     background: rgba(6,14,28,.72) !important;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  input:not([type="file"]):not([type="radio"]):not([type="checkbox"])::placeholder,
+  textarea::placeholder {
+    color: rgba(168,196,224,.62) !important;
+    -webkit-text-fill-color: rgba(168,196,224,.62) !important;
+    opacity: 1;
+  }
+  select option {
+    color: #eef3ff;
+    background: #08111f;
   }
   .wrap > header {
     padding-inline: clamp(12px, 3vw, 28px);
