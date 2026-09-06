@@ -2540,12 +2540,6 @@ window.showSection = function(name, btn) {
       max-width: 100% !important;
       overflow: hidden;
     }
-    .site-header::after {
-      content: "";
-      width: 32px;
-      flex: 0 0 32px;
-      order: 3;
-    }
     .site-header .header-logo-icon {
       order: 1;
       width: 32px !important;
@@ -2576,7 +2570,24 @@ window.showSection = function(name, btn) {
       text-align: center;
     }
     .site-header .header-safba {
-      display: none;
+      order: 3;
+      display: block;
+      flex: 0 0 auto;
+      max-width: 58px;
+      padding-right: 8px;
+      border-right-width: 2px;
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: 1.4px;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .site-header .header-safba small {
+      display: block;
+      margin-top: 3px;
+      font-size: 5.8px;
+      line-height: 1;
+      letter-spacing: .7px;
     }
     .safba-mobile-menu-toggle {
       position: fixed;
