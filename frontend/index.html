@@ -2254,11 +2254,182 @@ window.showSection = function(name, btn) {
 </script>
 
 <style>
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .site-header {
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  }
+  .nav-tabs {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245,166,35,.75) rgba(7,21,41,.75);
+  }
+  .nav-tabs::-webkit-scrollbar { height: 6px; }
+  .nav-tabs::-webkit-scrollbar-track { background: rgba(7,21,41,.75); }
+  .nav-tabs::-webkit-scrollbar-thumb {
+    background: rgba(245,166,35,.75);
+    border-radius: 999px;
+  }
+  .nav-tab {
+    border-radius: 10px 10px 0 0;
+    letter-spacing: 0;
+  }
+  .section.active {
+    animation: safbaSectionFade .22s ease-out;
+  }
+  @keyframes safbaSectionFade {
+    from { opacity: .86; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card {
+    border-color: rgba(120,170,240,.16) !important;
+    box-shadow: 0 18px 44px rgba(0,0,0,.20);
+  }
+  .card,
+  .bill-zone,
+  .rec,
+  .cta,
+  .cbox,
+  .kpi,
+  .pcard,
+  .bitem {
+    backdrop-filter: blur(16px);
+  }
+  .card:hover {
+    border-color: rgba(245,166,35,.22) !important;
+  }
+  input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+  select,
+  textarea {
+    min-height: 42px;
+    border-radius: 10px !important;
+    border-color: rgba(120,170,240,.22) !important;
+    background: rgba(6,14,28,.72) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  input:not([type="file"]):not([type="radio"]):not([type="checkbox"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: rgba(0,200,224,.72) !important;
+    box-shadow: 0 0 0 3px rgba(0,200,224,.12), inset 0 1px 0 rgba(255,255,255,.04) !important;
+  }
+  .btn-teal,
+  .btn-gold,
+  .btn-cp,
+  .btn-cs,
+  .btn-re {
+    border-radius: 10px !important;
+    letter-spacing: 0;
+  }
+  .btn-teal,
+  .btn-gold {
+    min-height: 48px;
+    padding: 13px 18px !important;
+  }
+  .btn-cp,
+  .btn-cs {
+    min-height: 42px;
+    padding: 10px 20px !important;
+  }
+  .hero,
+  .cta {
+    box-shadow: 0 18px 46px rgba(0,0,0,.18);
+  }
+  .section-header,
+  .page-title {
+    border-bottom: 1px solid rgba(120,170,240,.10);
+    padding-bottom: 10px;
+  }
   .safba-mobile-menu-toggle { display: none; }
   @media (max-width: 760px) {
     html, body {
       max-width: 100%;
       overflow-x: hidden;
+    }
+    body { width: 100%; }
+    .wrap,
+    .container,
+    .section,
+    .card,
+    .cta,
+    .hero,
+    .bill-zone,
+    .rec {
+      max-width: 100vw !important;
+    }
+    .wrap {
+      width: 100vw !important;
+      margin: 0 !important;
+      padding: 22px 12px 58px !important;
+      overflow: hidden;
+    }
+    .container {
+      width: 100% !important;
+      margin: 22px 0 !important;
+      padding: 0 12px !important;
+    }
+    .card {
+      padding: 18px !important;
+      border-radius: 16px !important;
+      margin-bottom: 16px !important;
+    }
+    .fgrid,
+    .cmp,
+    .krow,
+    .prow,
+    .bwrap {
+      grid-template-columns: 1fr !important;
+    }
+    .steps {
+      max-width: 100%;
+      gap: 4px;
+    }
+    .st { min-width: 52px; }
+    .st-line {
+      min-width: 14px;
+      max-width: 38px;
+    }
+    h1 {
+      width: min(100%, 330px) !important;
+      max-width: 330px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      font-size: 22px !important;
+      line-height: 1.45 !important;
+      text-align: center !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+    .card-title,
+    .section-header h2,
+    .page-title h1,
+    .page-title p {
+      max-width: 100% !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+    .card-title {
+      line-height: 1.65 !important;
+      align-items: flex-start !important;
+    }
+    .sub,
+    .section-sub,
+    .card p {
+      font-size: 12px !important;
+    }
+    input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+    select,
+    textarea {
+      font-size: 13px !important;
+      min-width: 0;
+    }
+    .utag {
+      left: 8px;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .site-header {
       padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
