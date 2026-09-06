@@ -2530,8 +2530,11 @@ window.showSection = function(name, btn) {
     .site-header {
       padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
       gap: 9px;
-      position: relative;
-      z-index: 1001;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1002;
       width: 100% !important;
       max-width: 100% !important;
       overflow: hidden;
@@ -2570,7 +2573,7 @@ window.showSection = function(name, btn) {
     }
     .safba-mobile-menu-spacer {
       display: block;
-      height: 52px;
+      height: calc(var(--safba-header-height, 70px) + 52px);
       width: 100%;
     }
     .safba-mobile-menu-toggle .mobile-current-label {
