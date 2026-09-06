@@ -420,7 +420,8 @@ async function serveStatic(req, res, url) {
   }
 
   if (existsSync(fullPath)) {
-    return await serveFile(res, fullPath);
+    const isHtml = path.extname(fullPath) === ".html";
+    return await serveFile(res, fullPath, isHtml ? { "Cache-Control": "no-store" } : {});
   }
 
   const spaIndex = path.join(FRONTEND_DIR, "index.html");
@@ -428,7 +429,7 @@ async function serveStatic(req, res, url) {
     res.writeHead(404);
     return res.end("Frontend build not found.");
   }
-  return await serveFile(res, spaIndex);
+  return await serveFile(res, spaIndex, { "Cache-Control": "no-store" });
 }
 
 http.createServer(async (req, res) => {

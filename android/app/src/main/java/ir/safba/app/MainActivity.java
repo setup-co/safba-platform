@@ -11,13 +11,17 @@ import android.view.Window;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final String BASE_URL = "https://safba.ir";
-    private static final long MIN_SPLASH_DURATION_MS = 1200L;
+    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.4";
+    private static final int SAFBA_NAVY = Color.rgb(7, 21, 41);
+    private static final int SAFBA_GOLD = Color.rgb(245, 166, 35);
+    private static final long MIN_SPLASH_DURATION_MS = 1500L;
     private WebView webView;
     private FrameLayout splashView;
     private long splashStartedAt;
@@ -32,7 +36,7 @@ public class MainActivity extends Activity {
         window.setNavigationBarColor(Color.BLACK);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(SAFBA_NAVY);
         root.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -57,11 +61,12 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setUseWideViewPort(false);
         settings.setLoadWithOverviewMode(false);
         settings.setTextZoom(100);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webView.clearCache(true);
 
         root.addView(webView);
         splashView = createSplashView();
@@ -80,19 +85,58 @@ public class MainActivity extends Activity {
 
     private FrameLayout createSplashView() {
         FrameLayout splash = new FrameLayout(this);
-        splash.setBackgroundColor(Color.BLACK);
+        splash.setBackgroundColor(SAFBA_NAVY);
         splash.setClickable(true);
         splash.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int sidePadding = Math.round(28 * getResources().getDisplayMetrics().density);
+        content.setPadding(sidePadding, 0, sidePadding, 0);
+        FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER
+        );
+
         ImageView logo = new ImageView(this);
         logo.setImageResource(getResources().getIdentifier("safba_logo", "drawable", getPackageName()));
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int size = Math.round(148 * getResources().getDisplayMetrics().density);
-        FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(size, size, Gravity.CENTER);
-        splash.addView(logo, logoParams);
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(size, size);
+        content.addView(logo, logoParams);
+
+        TextView title = new TextView(this);
+        title.setText("سامانه فروش برق ایران");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(20);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        titleParams.topMargin = Math.round(18 * getResources().getDisplayMetrics().density);
+        content.addView(title, titleParams);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("خرید و فروش هوشمند انرژی برق");
+        subtitle.setTextColor(SAFBA_GOLD);
+        subtitle.setTextSize(14);
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        subtitleParams.topMargin = Math.round(8 * getResources().getDisplayMetrics().density);
+        content.addView(subtitle, subtitleParams);
+
+        splash.addView(content, contentParams);
         return splash;
     }
 

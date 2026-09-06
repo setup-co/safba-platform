@@ -742,8 +742,8 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       white-space: nowrap;
     }
     .site-header {
-      min-height: 54px;
-      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+      min-height: 48px;
+      padding: 3px 10px 4px;
       gap: 7px;
       position: fixed;
       top: 0;
@@ -805,7 +805,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     }
     .safba-mobile-menu-toggle {
       position: fixed;
-      top: var(--safba-header-height, 54px);
+      top: var(--safba-header-height, 48px);
       z-index: 1000;
       left: 0 !important;
       right: auto !important;
@@ -825,10 +825,17 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       box-shadow: 0 12px 26px rgba(0,0,0,.22);
       cursor: pointer;
       direction: ltr;
+      transition: transform .22s ease, opacity .18s ease;
+      will-change: transform, opacity;
+    }
+    body.safba-menu-collapsed .safba-mobile-menu-toggle {
+      transform: translateY(calc(-100% - 4px));
+      opacity: 0;
+      pointer-events: none;
     }
     .safba-mobile-menu-spacer {
       display: block;
-      height: calc(var(--safba-header-height, 54px) + 52px);
+      height: calc(var(--safba-header-height, 48px) + 52px);
       width: 100%;
     }
     .safba-mobile-menu-toggle .mobile-current-label {
@@ -881,7 +888,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     .nav-tabs {
       display: none;
       position: fixed;
-      top: calc(var(--safba-header-height, 54px) + 52px);
+      top: calc(var(--safba-header-height, 48px) + 52px);
       z-index: 999;
       left: 0 !important;
       right: auto !important;
@@ -1017,6 +1024,39 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     document.body.classList.remove('safba-menu-open');
   }
 
+  function setupScrollAwareMobileMenu(){
+    const nav = document.querySelector('.nav-tabs');
+    const toggle = document.querySelector('.safba-mobile-menu-toggle');
+    if (!nav || !toggle || toggle.dataset.scrollAware === 'true') return;
+    toggle.dataset.scrollAware = 'true';
+    let lastY = Math.max(0, window.scrollY || 0);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const width = Math.floor(window.visualViewport?.width || window.innerWidth || document.documentElement.clientWidth);
+      const currentY = Math.max(0, window.scrollY || 0);
+      if (width > 760 || nav.classList.contains('mobile-open')) {
+        document.body.classList.remove('safba-menu-collapsed');
+        lastY = currentY;
+        return;
+      }
+      const delta = currentY - lastY;
+      if (Math.abs(delta) < 7) return;
+      const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safba-header-height')) || 48;
+      if (delta > 0 && currentY > headerHeight + 36) {
+        document.body.classList.add('safba-menu-collapsed');
+      } else if (delta < 0) {
+        document.body.classList.remove('safba-menu-collapsed');
+      }
+      lastY = currentY;
+    };
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+  }
+
   function setupMobileMenu(){
     const nav = document.querySelector('.nav-tabs');
     if (!nav || document.querySelector('.safba-mobile-menu-toggle')) return;
@@ -1032,7 +1072,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
             titleNode.textContent = titleNode.textContent.replace(/\s*\(SAFBA\)\s*/i, '').replace(/\s{2,}/g, ' ');
           }
         }
-        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 54) + 'px');
+        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 48) + 'px');
         toggle.style.width = width + 'px';
         toggle.style.maxWidth = width + 'px';
         toggle.style.left = '0px';
@@ -1076,6 +1116,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       const opened = nav.classList.toggle('mobile-open');
       toggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
       document.body.classList.toggle('safba-menu-open', opened);
+      if (opened) document.body.classList.remove('safba-menu-collapsed');
       updateMobileMenuLabel();
     });
     const spacer = document.createElement('div');
@@ -1083,6 +1124,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     nav.parentNode.insertBefore(toggle, nav);
     nav.parentNode.insertBefore(spacer, nav);
     syncMenuFrame();
+    setupScrollAwareMobileMenu();
     window.addEventListener('resize', syncMenuFrame);
     window.visualViewport?.addEventListener('resize', syncMenuFrame);
     document.addEventListener('click', (event) => {
