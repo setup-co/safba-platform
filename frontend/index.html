@@ -2267,6 +2267,8 @@ window.showSection = function(name, btn) {
     box-shadow: 0 10px 30px rgba(0,0,0,.22);
   }
   .nav-tabs {
+    overflow-x: auto;
+    overflow-y: hidden;
     scrollbar-width: thin;
     scrollbar-color: rgba(245,166,35,.75) rgba(7,21,41,.75);
   }
@@ -2618,6 +2620,7 @@ window.showSection = function(name, btn) {
       gap: 8px;
       grid-template-columns: 1fr;
       max-height: min(74vh, 560px);
+      overflow-x: hidden;
       overflow-y: auto;
       border-bottom: 3px solid #F5A623;
       background: rgba(7,21,41,.985);
