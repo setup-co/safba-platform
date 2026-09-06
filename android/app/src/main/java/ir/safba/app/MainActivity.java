@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         );
 
         ImageView logo = new ImageView(this);
-        logo.setImageResource(getResources().getIdentifier("safba_logo", "drawable", getPackageName()));
+        logo.setImageResource(getResources().getIdentifier("safba_splash_logo", "drawable", getPackageName()));
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int size = Math.round(148 * getResources().getDisplayMetrics().density);
         LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(size, size);

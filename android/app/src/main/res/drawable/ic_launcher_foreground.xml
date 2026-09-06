@@ -5,7 +5,7 @@
         android:height="66dp"
         android:gravity="center">
         <bitmap
-            android:src="@drawable/safba_logo"
+            android:src="@drawable/safba_icon_logo"
             android:gravity="center"
             android:antialias="true"
             android:filter="true" />

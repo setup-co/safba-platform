@@ -10,7 +10,7 @@
         android:height="128dp"
         android:gravity="center">
         <bitmap
-            android:src="@drawable/safba_logo"
+            android:src="@drawable/safba_splash_logo"
             android:gravity="center"
             android:antialias="true"
             android:filter="true" />
