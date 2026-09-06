@@ -2528,8 +2528,9 @@ window.showSection = function(name, btn) {
       white-space: nowrap;
     }
     .site-header {
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-      gap: 9px;
+      min-height: 54px;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+      gap: 7px;
       position: fixed;
       top: 0;
       left: 0;
@@ -2539,18 +2540,47 @@ window.showSection = function(name, btn) {
       max-width: 100% !important;
       overflow: hidden;
     }
-    .site-header .header-title { font-size: 12px; line-height: 1.45; }
-    .site-header .header-title span { font-size: 8px; letter-spacing: .6px; }
-    .site-header .header-safba {
-      font-size: 16px;
-      letter-spacing: 2px;
-      padding-right: 10px;
-      border-right-width: 2px;
+    .site-header::after {
+      content: "";
+      width: 32px;
+      flex: 0 0 32px;
+      order: 3;
     }
-    .site-header .header-safba small { font-size: 7px; letter-spacing: 1px; }
+    .site-header .header-logo-icon {
+      order: 1;
+      width: 32px !important;
+      height: 32px !important;
+      border-width: 1px !important;
+    }
+    .site-header .header-title {
+      order: 2;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .site-header .header-title span {
+      display: block;
+      width: 100%;
+      margin: 0;
+      font-size: 7px;
+      line-height: 1.2;
+      letter-spacing: .45px;
+      text-align: center;
+    }
+    .site-header .header-safba {
+      display: none;
+    }
     .safba-mobile-menu-toggle {
       position: fixed;
-      top: var(--safba-header-height, 70px);
+      top: var(--safba-header-height, 54px);
       z-index: 1000;
       left: 0 !important;
       right: auto !important;
@@ -2573,7 +2603,7 @@ window.showSection = function(name, btn) {
     }
     .safba-mobile-menu-spacer {
       display: block;
-      height: calc(var(--safba-header-height, 70px) + 52px);
+      height: calc(var(--safba-header-height, 54px) + 52px);
       width: 100%;
     }
     .safba-mobile-menu-toggle .mobile-current-label {
@@ -2626,7 +2656,7 @@ window.showSection = function(name, btn) {
     .nav-tabs {
       display: none;
       position: fixed;
-      top: calc(var(--safba-header-height, 70px) + 52px);
+      top: calc(var(--safba-header-height, 54px) + 52px);
       z-index: 999;
       left: 0 !important;
       right: auto !important;
@@ -2766,11 +2796,18 @@ window.showSection = function(name, btn) {
     const nav = document.querySelector('.nav-tabs');
     if (!nav || document.querySelector('.safba-mobile-menu-toggle')) return;
     nav.id = nav.id || 'main-nav-tabs';
+    const headerTitle = document.querySelector('.site-header .header-title');
     const syncMenuFrame = () => {
       const header = document.querySelector('.site-header');
-      document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 70) + 'px');
       const width = Math.floor(window.visualViewport?.width || window.innerWidth || document.documentElement.clientWidth);
       if (width > 0 && width <= 760) {
+        if (headerTitle) {
+          const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          if (titleNode) {
+            titleNode.textContent = titleNode.textContent.replace(/\s*\(SAFBA\)\s*/i, '').replace(/\s{2,}/g, ' ');
+          }
+        }
+        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 54) + 'px');
         toggle.style.width = width + 'px';
         toggle.style.maxWidth = width + 'px';
         toggle.style.left = '0px';
@@ -2792,8 +2829,17 @@ window.showSection = function(name, btn) {
         nav.style.maxWidth = '';
         nav.style.left = '';
         nav.style.right = '';
+        if (headerTitle && headerTitle.dataset.originalTitle) {
+          const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          if (titleNode) titleNode.textContent = headerTitle.dataset.originalTitle;
+        }
+        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 70) + 'px');
       }
     };
+    if (headerTitle && !headerTitle.dataset.originalTitle) {
+      const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      if (titleNode) headerTitle.dataset.originalTitle = titleNode.textContent;
+    }
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'safba-mobile-menu-toggle';
