@@ -357,9 +357,15 @@ function safeStaticPath(root, requestPath) {
   return fullPath.startsWith(normalizedRoot) ? fullPath : null;
 }
 
-async function serveFile(res, fullPath) {
-  res.writeHead(200, { "Content-Type": mime[path.extname(fullPath)] || "application/octet-stream" });
-  res.end(await readFile(fullPath));
+async function serveFile(res, fullPath, extraHeaders = {}) {
+  const body = await readFile(fullPath);
+  res.writeHead(200, {
+    "Content-Type": mime[path.extname(fullPath)] || "application/octet-stream",
+    "Content-Length": body.length,
+    "X-Content-Type-Options": "nosniff",
+    ...extraHeaders,
+  });
+  res.end(body);
 }
 
 async function serveStatic(req, res, url) {
@@ -373,7 +379,11 @@ async function serveStatic(req, res, url) {
       res.writeHead(404);
       return res.end("Not found");
     }
-    return await serveFile(res, fullPath);
+    const filename = path.basename(fullPath);
+    return await serveFile(res, fullPath, {
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
+    });
   }
 
   if (url.pathname.startsWith("/uploads/")) {

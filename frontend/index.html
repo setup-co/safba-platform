@@ -466,6 +466,984 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
 
 </style>
 
+
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .site-header {
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  }
+  .nav-tabs {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245,166,35,.75) rgba(7,21,41,.75);
+  }
+  .nav-tabs::-webkit-scrollbar { height: 6px; }
+  .nav-tabs::-webkit-scrollbar-track { background: rgba(7,21,41,.75); }
+  .nav-tabs::-webkit-scrollbar-thumb {
+    background: rgba(245,166,35,.75);
+    border-radius: 999px;
+  }
+  .nav-tab {
+    border-radius: 10px 10px 0 0;
+    letter-spacing: 0;
+  }
+  .section.active {
+    animation: safbaSectionFade .22s ease-out;
+  }
+  @keyframes safbaSectionFade {
+    from { opacity: .86; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card {
+    border-color: rgba(120,170,240,.16) !important;
+    box-shadow: 0 18px 44px rgba(0,0,0,.20);
+  }
+  .card,
+  .bill-zone,
+  .rec,
+  .cta,
+  .cbox,
+  .kpi,
+  .pcard,
+  .bitem {
+    backdrop-filter: blur(16px);
+  }
+  .card:hover {
+    border-color: rgba(245,166,35,.22) !important;
+  }
+  input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+  select,
+  textarea {
+    width: 100%;
+    min-height: 42px;
+    color: #eef3ff !important;
+    -webkit-text-fill-color: #eef3ff !important;
+    caret-color: #00c8e0;
+    border-radius: 10px !important;
+    border-color: rgba(120,170,240,.22) !important;
+    background: rgba(6,14,28,.72) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  input:not([type="file"]):not([type="radio"]):not([type="checkbox"])::placeholder,
+  textarea::placeholder {
+    color: rgba(168,196,224,.62) !important;
+    -webkit-text-fill-color: rgba(168,196,224,.62) !important;
+    opacity: 1;
+  }
+  select option {
+    color: #eef3ff;
+    background: #08111f;
+  }
+  .wrap > header {
+    padding-inline: clamp(12px, 3vw, 28px);
+    text-align: center;
+  }
+  .wrap > header h1 {
+    max-width: 820px;
+    margin-inline: auto;
+    text-align: center;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .wrap > header .sub {
+    max-width: 780px;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .field {
+    gap: 8px;
+  }
+  .field label {
+    display: block;
+    padding-inline: 8px;
+    line-height: 1.6;
+  }
+  .hint,
+  .help,
+  .muted {
+    padding-inline: 2px;
+  }
+  .card-title {
+    padding-inline: 8px;
+    line-height: 1.55;
+  }
+  .iw {
+    width: 100%;
+    min-width: 0;
+  }
+  .iw > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+  .iw > select {
+    width: 100% !important;
+    padding: 11px 14px !important;
+  }
+  .iw:has(.utag) > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]) {
+    padding-left: 48px !important;
+  }
+  .utag {
+    left: 8px !important;
+    background: rgba(8,17,31,.92) !important;
+    border: 1px solid rgba(245,166,35,.18);
+    padding-inline: 8px !important;
+    min-width: auto !important;
+  }
+  input:not([type="file"]):not([type="radio"]):not([type="checkbox"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: rgba(0,200,224,.72) !important;
+    box-shadow: 0 0 0 3px rgba(0,200,224,.12), inset 0 1px 0 rgba(255,255,255,.04) !important;
+  }
+  .btn-teal,
+  .btn-gold,
+  .btn-cp,
+  .btn-cs,
+  .btn-re {
+    border-radius: 10px !important;
+    letter-spacing: 0;
+  }
+  .btn-teal,
+  .btn-gold {
+    min-height: 48px;
+    padding: 13px 18px !important;
+  }
+  #p1 > .btn-teal,
+  #p1 .btn-teal {
+    width: min(100%, 420px) !important;
+    max-width: 420px !important;
+    margin-inline: auto;
+  }
+  .btn-cp,
+  .btn-cs {
+    min-height: 42px;
+    padding: 10px 20px !important;
+  }
+  .hero,
+  .cta {
+    box-shadow: 0 18px 46px rgba(0,0,0,.18);
+  }
+  .section-header,
+  .page-title {
+    border-bottom: 1px solid rgba(120,170,240,.10);
+    padding-bottom: 10px;
+  }
+  .safba-mobile-menu-toggle { display: none; }
+  @media (max-width: 760px) {
+    html {
+      direction: rtl;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      direction: rtl;
+      width: 100%;
+    }
+    .wrap,
+    .container,
+    .section,
+    .card,
+    .cta,
+    .hero,
+    .bill-zone,
+    .rec {
+      max-width: 100vw !important;
+    }
+    .wrap {
+      width: auto !important;
+      margin: 0 !important;
+      padding: 22px 12px 58px !important;
+      overflow: hidden;
+    }
+    .container {
+      width: 100% !important;
+      margin: 22px 0 !important;
+      padding: 0 12px !important;
+    }
+    .card {
+      padding: 18px !important;
+      border-radius: 16px !important;
+      margin-bottom: 16px !important;
+    }
+    .card-title {
+      padding-inline: 6px !important;
+      gap: 8px !important;
+    }
+    .field label {
+      padding-inline: 6px !important;
+    }
+    .fgrid,
+    .cmp,
+    .krow,
+    .prow,
+    .bwrap {
+      grid-template-columns: 1fr !important;
+    }
+    .steps {
+      max-width: 100%;
+      gap: 4px;
+    }
+    .st { min-width: 52px; }
+    .st-line {
+      min-width: 14px;
+      max-width: 38px;
+    }
+    h1 {
+      width: min(100%, 330px) !important;
+      max-width: 330px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      font-size: 22px !important;
+      line-height: 1.45 !important;
+      text-align: center !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+    .card-title,
+    .section-header h2,
+    .page-title h1,
+    .page-title p {
+      max-width: 100% !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere;
+    }
+    .card-title {
+      line-height: 1.65 !important;
+      align-items: flex-start !important;
+    }
+    .sub,
+    .section-sub,
+    .card p {
+      font-size: 12px !important;
+    }
+    input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
+    select,
+    textarea {
+      font-size: 13px !important;
+      min-width: 0;
+    }
+    .iw:has(.utag) > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]) {
+      padding-left: 46px !important;
+    }
+    .utag {
+      left: 8px;
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .site-header {
+      min-height: 54px;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+      gap: 7px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1002;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow: hidden;
+    }
+    .site-header .header-logo-icon {
+      order: 1;
+      width: 32px !important;
+      height: 32px !important;
+      border-width: 1px !important;
+    }
+    .site-header .header-title {
+      order: 2;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .site-header .header-title span {
+      display: block;
+      width: 100%;
+      margin: 0;
+      font-size: 7px;
+      line-height: 1.2;
+      letter-spacing: .45px;
+      text-align: center;
+    }
+    .site-header .header-safba {
+      order: 3;
+      display: block;
+      flex: 0 0 auto;
+      max-width: 58px;
+      padding-right: 8px;
+      border-right-width: 2px;
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: 1.4px;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .site-header .header-safba small {
+      display: block;
+      margin-top: 3px;
+      font-size: 5.8px;
+      line-height: 1;
+      letter-spacing: .7px;
+    }
+    .safba-mobile-menu-toggle {
+      position: fixed;
+      top: var(--safba-header-height, 54px);
+      z-index: 1000;
+      left: 0 !important;
+      right: auto !important;
+      width: 100vw;
+      max-width: 100vw;
+      min-height: 52px;
+      display: block;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: 0;
+      border-top: 1px solid rgba(255,255,255,.06);
+      border-bottom: 3px solid #F5A623;
+      background: rgba(7,21,41,.97);
+      color: #eef3ff;
+      font-family: "Tahoma", "Vazirmatn", sans-serif;
+      box-shadow: 0 12px 26px rgba(0,0,0,.22);
+      cursor: pointer;
+      direction: ltr;
+    }
+    .safba-mobile-menu-spacer {
+      display: block;
+      height: calc(var(--safba-header-height, 54px) + 52px);
+      width: 100%;
+    }
+    .safba-mobile-menu-toggle .mobile-current-label {
+      min-width: 0;
+      position: absolute;
+      top: 50%;
+      left: 58px;
+      width: calc(100vw - 116px);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      direction: rtl;
+      transform: translateY(-50%);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .safba-mobile-menu-toggle .mobile-menu-icon,
+    .safba-mobile-menu-toggle .mobile-menu-chevron {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #0D2140;
+      border: 1px solid rgba(168,196,224,.25);
+      color: #F5A623;
+      position: absolute;
+      top: 9px;
+    }
+    .safba-mobile-menu-toggle .mobile-menu-icon { left: 14px; }
+    .safba-mobile-menu-toggle .mobile-menu-chevron { right: 14px; }
+    .safba-mobile-menu-toggle .mobile-menu-icon {
+      flex-direction: column;
+      gap: 4px;
+    }
+    .safba-mobile-menu-toggle .mobile-menu-icon i {
+      width: 16px;
+      height: 2px;
+      display: block;
+      border-radius: 99px;
+      background: currentColor;
+    }
+    .safba-mobile-menu-toggle[aria-expanded="true"] .mobile-menu-chevron {
+      transform: rotate(180deg);
+      background: #F5A623;
+      color: #071529;
+    }
+    .nav-tabs {
+      display: none;
+      position: fixed;
+      top: calc(var(--safba-header-height, 54px) + 52px);
+      z-index: 999;
+      left: 0 !important;
+      right: auto !important;
+      width: 100vw;
+      max-width: 100vw;
+      padding: 10px;
+      gap: 8px;
+      grid-template-columns: 1fr;
+      max-height: min(74vh, 560px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      border-bottom: 3px solid #F5A623;
+      background: rgba(7,21,41,.985);
+      box-shadow: 0 20px 34px rgba(0,0,0,.34);
+      overscroll-behavior: contain;
+      direction: rtl;
+    }
+    .nav-tabs.mobile-open { display: grid; }
+    .nav-tab {
+      width: 100%;
+      min-height: 48px;
+      padding: 9px 11px;
+      margin: 0;
+      border: 1px solid rgba(168,196,224,.22);
+      border-radius: 8px;
+      justify-content: flex-start;
+      background: rgba(13,33,64,.92);
+      white-space: normal;
+      text-align: right;
+      box-shadow: none;
+    }
+    .nav-tab.active {
+      color: #08111f;
+      box-shadow: 0 8px 22px rgba(245,166,35,.22);
+    }
+    .nav-tab .tab-icon {
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+    }
+    .nav-tab.active .tab-icon { background: rgba(15,37,72,.12); }
+    .nav-tab .tab-sub {
+      font-size: 8.5px;
+      line-height: 1.55;
+      margin-top: 1px;
+    }
+    body.safba-menu-open { overflow-x: hidden; }
+  }
+  @media (min-width: 761px) {
+    .safba-mobile-menu-spacer { display: none; }
+  }
+</style>
+<script>
+(function(){
+  const faDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arDigits = '٠١٢٣٤٥٦٧٨٩';
+  const visibleNumericIds = [
+    'cons','total','c-peak','c-nor','c-low','eff-rate','demand','art16-kwh','art16-rials',
+    'sol-cap-req','land-l','land-w','roof-l','roof-w','shed-l','shed-w','shed-count','home-l','home-w'
+  ];
+  const normalizeDigits = (value) => String(value || '')
+    .replace(/[۰-۹]/g, (d) => String(faDigits.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(arDigits.indexOf(d)));
+  const cleanNumber = (value) => normalizeDigits(value).replace(/,/g, '').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+  const formatNumber = (value) => {
+    const clean = cleanNumber(value);
+    if (!clean) return '';
+    const [integer, decimal] = clean.split('.');
+    const grouped = Number(integer || 0).toLocaleString('fa-IR');
+    return decimal === undefined ? grouped : grouped + '.' + decimal;
+  };
+  const setDisplayNumber = (id, value) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const numeric = Number(value) || 0;
+    el.dataset.raw = String(Math.round(numeric * 1000) / 1000);
+    el.value = formatNumber(el.dataset.raw);
+  };
+  const num = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const raw = el.dataset && el.dataset.raw ? el.dataset.raw : cleanNumber(el.value);
+    return Number(raw) || 0;
+  };
+  const val = (id) => (document.getElementById(id)?.value || '').trim();
+  const checked = (id) => Boolean(document.getElementById(id)?.checked);
+
+  window.fmt = function(n){ return Math.round(Number(n) || 0).toLocaleString('fa-IR'); };
+  window.getRialVal = num;
+  window.SafbaNumbers = { num, formatNumber, setDisplayNumber };
+
+  function bindNumberFormatting(){
+    visibleNumericIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.safbaNumericBound) return;
+      el.dataset.safbaNumericBound = '1';
+      if (el.type === 'number') el.type = 'text';
+      el.inputMode = 'decimal';
+      if (el.value) setDisplayNumber(id, num(id) || cleanNumber(el.value));
+      el.addEventListener('input', () => {
+        const oldLength = el.value.length;
+        const clean = cleanNumber(el.value);
+        el.dataset.raw = clean;
+        el.value = formatNumber(clean);
+        try {
+          const delta = el.value.length - oldLength;
+          el.setSelectionRange(Math.max(0, el.selectionStart + delta), Math.max(0, el.selectionStart + delta));
+        } catch {}
+      });
+    });
+  }
+
+  function currentTabLabel(){
+    return 'منوی اصلی';
+  }
+
+  function updateMobileMenuLabel(){
+    const label = document.querySelector('.safba-mobile-menu-toggle .mobile-current-label');
+    if (label) label.textContent = currentTabLabel();
+  }
+
+  function closeMobileMenu(){
+    const nav = document.querySelector('.nav-tabs');
+    const toggle = document.querySelector('.safba-mobile-menu-toggle');
+    nav?.classList.remove('mobile-open');
+    toggle?.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('safba-menu-open');
+  }
+
+  function setupMobileMenu(){
+    const nav = document.querySelector('.nav-tabs');
+    if (!nav || document.querySelector('.safba-mobile-menu-toggle')) return;
+    nav.id = nav.id || 'main-nav-tabs';
+    const headerTitle = document.querySelector('.site-header .header-title');
+    const syncMenuFrame = () => {
+      const header = document.querySelector('.site-header');
+      const width = Math.floor(window.visualViewport?.width || window.innerWidth || document.documentElement.clientWidth);
+      if (width > 0 && width <= 760) {
+        if (headerTitle) {
+          const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          if (titleNode) {
+            titleNode.textContent = titleNode.textContent.replace(/\s*\(SAFBA\)\s*/i, '').replace(/\s{2,}/g, ' ');
+          }
+        }
+        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 54) + 'px');
+        toggle.style.width = width + 'px';
+        toggle.style.maxWidth = width + 'px';
+        toggle.style.left = '0px';
+        toggle.style.right = 'auto';
+        nav.style.width = width + 'px';
+        nav.style.maxWidth = width + 'px';
+        nav.style.left = '0px';
+        nav.style.right = 'auto';
+        const label = toggle.querySelector('.mobile-current-label');
+        const chevron = toggle.querySelector('.mobile-menu-chevron');
+        if (label) label.style.width = Math.max(150, width - 116) + 'px';
+        if (chevron) {
+          chevron.style.left = Math.max(62, width - 48) + 'px';
+          chevron.style.right = 'auto';
+        }
+      } else {
+        toggle.removeAttribute('style');
+        nav.style.width = '';
+        nav.style.maxWidth = '';
+        nav.style.left = '';
+        nav.style.right = '';
+        if (headerTitle && headerTitle.dataset.originalTitle) {
+          const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+          if (titleNode) titleNode.textContent = headerTitle.dataset.originalTitle;
+        }
+        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 70) + 'px');
+      }
+    };
+    if (headerTitle && !headerTitle.dataset.originalTitle) {
+      const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      if (titleNode) headerTitle.dataset.originalTitle = titleNode.textContent;
+    }
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'safba-mobile-menu-toggle';
+    toggle.setAttribute('aria-controls', nav.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="mobile-current-label"></span><span class="mobile-menu-chevron" aria-hidden="true">⌄</span>';
+    toggle.addEventListener('click', () => {
+      syncMenuFrame();
+      const opened = nav.classList.toggle('mobile-open');
+      toggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
+      document.body.classList.toggle('safba-menu-open', opened);
+      updateMobileMenuLabel();
+    });
+    const spacer = document.createElement('div');
+    spacer.className = 'safba-mobile-menu-spacer';
+    nav.parentNode.insertBefore(toggle, nav);
+    nav.parentNode.insertBefore(spacer, nav);
+    syncMenuFrame();
+    window.addEventListener('resize', syncMenuFrame);
+    window.visualViewport?.addEventListener('resize', syncMenuFrame);
+    document.addEventListener('click', (event) => {
+      if (!nav.classList.contains('mobile-open')) return;
+      if (nav.contains(event.target) || toggle.contains(event.target)) return;
+      closeMobileMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMobileMenu();
+    });
+    updateMobileMenuLabel();
+  }
+
+  const previousShowSection = window.showSection;
+  if (typeof previousShowSection === 'function') {
+    window.showSection = function(name, btn){
+      previousShowSection.call(this, name, btn);
+      updateMobileMenuLabel();
+      closeMobileMenu();
+    };
+  }
+
+  async function postJson(url, payload) {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'ثبت اطلاعات با خطا روبه‌رو شد.');
+    return data;
+  }
+
+  window.submitCalculatorLead = async function(){
+    const phone = val('sub-phone');
+    const consumptionKwh = num('cons');
+    const currentTotalRial = num('total');
+    const effectiveRate = num('eff-rate');
+    if (!phone) { alert('لطفاً شماره تماس را وارد کنید.'); return; }
+    if (!consumptionKwh || !currentTotalRial || !effectiveRate) {
+      alert('لطفاً اطلاعات قبض را کامل وارد کنید و سپس درخواست را ثبت کنید.');
+      return;
+    }
+    try {
+      await postJson('/api/consultations', {
+        source: 'calculator',
+        billId: val('bill-id'),
+        phone,
+        subscriberType: val('sub-type') || 'industrial',
+        voltage: val('voltage') || 'unknown',
+        consumptionKwh,
+        currentTotalRial,
+        effectiveRate,
+        peakKwh: num('c-peak'),
+        midKwh: num('c-nor'),
+        lowKwh: num('c-low'),
+        demandKw: num('demand'),
+        period: val('period'),
+        article16Enabled: checked('art16-yes'),
+        article16Kwh: num('art16-kwh'),
+        article16Rials: num('art16-rials'),
+        billImageDataUrl: typeof uploadedBillDataUrl !== 'undefined' ? uploadedBillDataUrl : '',
+        note: 'درخواست مشاوره رایگان از گزارش ماشین‌حساب'
+      });
+      alert('درخواست شما ثبت شد. کارشناسان سافبا با شما تماس می‌گیرند.');
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  window.openCalculatorLeadFromContact = function(event){
+    event.preventDefault();
+    const calcTab = Array.from(document.querySelectorAll('.nav-tab')).find((tab) => tab.getAttribute('onclick')?.includes("'calc'"));
+    window.showSection('calc', calcTab || document.querySelector('.nav-tab'));
+    setTimeout(() => document.getElementById('sub-phone')?.focus(), 350);
+  };
+
+  const originalSolar = window.submitSolarRequest;
+  window.submitSolarRequest = async function(){
+    const name = val('sol-name');
+    const phone = val('sol-phone');
+    const hasLocation = ['land','roof','shed','home'].some((type) => checked('loc-' + type));
+    if (!name) { alert('لطفاً نام خود را وارد کنید.'); return; }
+    if (!phone) { alert('لطفاً شماره تماس خود را وارد کنید.'); return; }
+    if (!hasLocation) { alert('لطفاً حداقل یک محل احداث را انتخاب کنید.'); return; }
+
+    const homeBatYes = checked('home-bat-yes');
+    const selectedHours = document.querySelector('input[name="home-hours"]:checked')?.value || '';
+    const payload = {
+      source: 'solar',
+      contactName: name,
+      phone,
+      city: val('sol-city-name'),
+      requestedCapacityKwp: num('sol-cap-req'),
+      locations: {
+        land: checked('loc-land') ? { length: num('land-l'), width: num('land-w') } : null,
+        roof: checked('loc-roof') ? { length: num('roof-l'), width: num('roof-w'), type: val('roof-type') } : null,
+        shed: checked('loc-shed') ? { length: num('shed-l'), width: num('shed-w'), count: num('shed-count') || 1, roofType: val('shed-roof') } : null,
+        home: checked('loc-home') ? { length: num('home-l'), width: num('home-w'), battery: homeBatYes ? selectedHours + 'h' : 'no' } : null
+      },
+      note: val('sol-notes')
+    };
+
+    try {
+      await postJson('/api/consultations', payload);
+    } catch (error) {
+      alert(error.message);
+      return;
+    }
+
+  if (typeof originalSolar === 'function') originalSolar();
+  };
+
+  function visibleRateDefaults(){
+    const normal = num('r-nor') || 4300;
+    return {
+      normal,
+      peak: num('r-pk') || normal,
+      low: num('r-lo') || normal
+    };
+  }
+
+  window.calcMarketRate = function(){
+    const { normal, peak, low } = visibleRateDefaults();
+    const peakKwh = num('c-peak');
+    const midKwh = num('c-nor');
+    const lowKwh = num('c-low');
+    const splitTotal = peakKwh + midKwh + lowKwh;
+    const effective = splitTotal > 0 ? ((peakKwh * peak) + (midKwh * normal) + (lowKwh * low)) / splitTotal : normal;
+    const liveRate = document.getElementById('live-rate');
+    if (liveRate) liveRate.textContent = window.fmt(effective);
+    return effective;
+  };
+
+  window.autoFill = function(){
+    const peakKwh = num('c-peak');
+    const midKwh = num('c-nor');
+    const lowKwh = num('c-low');
+    const splitTotal = peakKwh + midKwh + lowKwh;
+    if (splitTotal > 0 && !num('cons')) setDisplayNumber('cons', splitTotal);
+    const total = splitTotal || num('cons');
+    if (total > 0) {
+      const pPk = document.getElementById('p-pk');
+      const pMid = document.getElementById('p-mid');
+      const pLo = document.getElementById('p-lo');
+      if (pPk) pPk.value = ((peakKwh / total) * 100).toFixed(2);
+      if (pMid) pMid.value = ((midKwh / total) * 100).toFixed(2);
+      if (pLo) pLo.value = ((lowKwh / total) * 100).toFixed(2);
+    }
+    window.calcMarketRate();
+  };
+
+  window.goStep2 = function(){
+    const consumption = num('cons');
+    const total = num('total');
+    const effective = num('eff-rate') || (consumption > 0 ? total / consumption : 0);
+    if (!consumption || !total || !effective) {
+      alert('لطفاً مصرف، مبلغ کل و نرخ مؤثر قبض را کامل وارد کنید.');
+      return;
+    }
+    setDisplayNumber('eff-rate', effective);
+    window.autoFill();
+    if (typeof window.showStep === 'function') window.showStep(2);
+  };
+
+  window.genReport = function(){
+    const consumption = num('cons');
+    const total = num('total');
+    if (!consumption || !total) {
+      alert('لطفاً ابتدا اطلاعات قبض را کامل کنید.');
+      return;
+    }
+
+    const { normal, peak, low } = visibleRateDefaults();
+    const peakKwh = num('c-peak');
+    const midKwh = num('c-nor');
+    const lowKwh = num('c-low');
+    const splitTotal = peakKwh + midKwh + lowKwh;
+    const marketRate = splitTotal > 0 ? ((peakKwh * peak) + (midKwh * normal) + (lowKwh * low)) / splitTotal : normal;
+    const marketCost = consumption * marketRate;
+    const currentRate = num('eff-rate') || (total / consumption);
+    const saving = total - marketCost;
+    const savingPercent = total > 0 ? (saving / total) * 100 : 0;
+    const annualSaving = saving * 12;
+    const subType = val('sub-type') || 'industrial';
+    const period = val('period');
+    const subNames = { industrial:'صنعتی', commercial:'تجاری', agricultural:'کشاورزی', government:'دولتی', hospital:'درمانی', other:'عمومی' };
+    const setText = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+
+    setText('r-sav', window.fmt(saving));
+    setText('r-pct', savingPercent.toFixed(1).replace('.', '٫') + '٪ کاهش هزینه');
+    setText('r-cur', window.fmt(total));
+    setText('r-mkt', window.fmt(marketCost));
+    setText('k1', window.fmt(currentRate));
+    setText('k2', 'نرخ قراردادی');
+    setText('k3', Math.round(savingPercent) + '٪');
+    setText('bl-c', window.fmt(currentRate) + ' ریال');
+    setText('bl-m', '');
+    setText('pr1', window.fmt(saving));
+    setText('pr3', window.fmt(saving * 3));
+    setText('pr6', window.fmt(saving * 6));
+    setText('pr12', window.fmt(annualSaving));
+
+    const savingLabel = saving > 0 ? '<strong>' + window.fmt(saving) + ' ریال</strong> در هر ماه' : 'جزئی';
+    const annualLabel = '<strong>' + window.fmt(annualSaving) + ' ریال</strong>';
+    const pctLabel = '<em>' + savingPercent.toFixed(1) + '٪</em>';
+    const recBody = document.getElementById('rec-body');
+    if (recBody) {
+      recBody.innerHTML = saving > 0
+        ? 'مشترک ' + (subNames[subType] || 'عمومی') + ' عزیز، بر اساس تحلیل قبض دوره <em>' + period + '</em>، هزینه انرژی شما با تعرفه فعلی <strong>' + window.fmt(total) + ' ریال</strong> در ماه است. '
+          + 'با انتقال خرید برق به بازار از طریق <em>سامانه فروش برق ایران (سافبا (SAFBA))</em>، این مبلغ به <strong>' + window.fmt(marketCost) + ' ریال</strong> کاهش می‌یابد؛ '
+          + 'یعنی صرفه‌جویی ' + savingLabel + ' یا ' + pctLabel + ' کاهش هزینه. '
+          + 'در افق یک سال، این عدد به ' + annualLabel + ' می‌رسد؛ سرمایه‌ای که می‌تواند در بهبود بهره‌وری یا توسعه کسب‌وکار شما به‌کار رود. '
+          + 'نرخ مؤثر فعلی شما <strong>' + window.fmt(currentRate) + ' ریال/kWh</strong> است، در حالی که شرکت گیتی‌فاز با ارائه <strong>نرخ رقابتی ویژه</strong> که پس از عقد قرارداد اعلام می‌شود، منافع فوق‌العاده‌ای برای مشترک به ارمغان می‌آورد. '
+          + 'مصرف انرژی با نرخ مصوب وزارت نیرو یعنی پرداخت اضافی ' + pctLabel + ' در هر دوره؛ توصیه قاطع ما آغاز همکاری هرچه سریع‌تر است.'
+        : 'بر اساس نرخ‌های تنظیم‌شده، در شرایط فعلی صرفه‌جویی مستقیم محاسبه نمی‌شود. با این حال، مزایای دیگر بازار برق مانند <em>ثبات قیمت، شفافیت قرارداد</em> و <em>دسترسی به انرژی سبز</em> می‌تواند برای شما ارزش‌آفرینی کند. پیشنهاد می‌کنیم با کارشناسان سامانه سافبا (SAFBA) مشورت کنید تا بهترین ساختار قرارداد متناسب با الگوی مصرف شما طراحی شود.';
+    }
+
+    setText('cta-s', saving > 0
+      ? 'با صرفه‌جویی سالانه ' + window.fmt(annualSaving) + ' ریال، هر روز تأخیر هزینه دارد. همین امروز با ما تماس بگیرید.'
+      : 'کارشناسان گیتی فاز آماده ارائه بهترین راهکار متناسب با مصرف شما هستند.');
+    setText('report-bill-id', val('bill-id') || '—');
+    setText('report-sub-phone', val('sub-phone') || '—');
+
+    const art16Wrap = document.getElementById('report-art16-wrap');
+    const art16Kwh = num('art16-kwh');
+    const art16Rials = num('art16-rials');
+    if (art16Wrap) {
+      if (checked('art16-yes') && (art16Kwh || art16Rials)) {
+        art16Wrap.style.display = 'block';
+        setText('report-art16-kwh', art16Kwh ? window.fmt(art16Kwh) : '—');
+        setText('report-art16-rials', art16Rials ? window.fmt(art16Rials) : '—');
+      } else {
+        art16Wrap.style.display = 'none';
+      }
+    }
+
+    const billImgWrap = document.getElementById('report-bill-img-wrap');
+    const billPreview = document.getElementById('report-bill-preview');
+    if (typeof uploadedBillDataUrl !== 'undefined' && uploadedBillDataUrl && billImgWrap && billPreview) {
+      billPreview.src = uploadedBillDataUrl;
+      billImgWrap.style.display = 'block';
+    } else if (billImgWrap) {
+      billImgWrap.style.display = 'none';
+    }
+
+    const mx = Math.max(currentRate, marketRate, 1);
+    const bfC = document.getElementById('bf-c');
+    const bfM = document.getElementById('bf-m');
+    if (bfC) bfC.style.width = (currentRate / mx * 100) + '%';
+    if (bfM) bfM.style.width = (marketRate / mx * 100) + '%';
+
+    if (typeof window.setStep === 'function') window.setStep(3);
+    const p3 = document.getElementById('p3');
+    if (p3) {
+      p3.style.display = 'block';
+      p3.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  };
+
+  const linkedTextRoots = new WeakMap();
+  function linkText(root, text, href, onClick){
+    if (!root) return;
+    const done = linkedTextRoots.get(root) || new Set();
+    if (done.has(text)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue.includes(text)) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement?.closest('a')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const parts = node.nodeValue.split(text);
+      const frag = document.createDocumentFragment();
+      parts.forEach((part, index) => {
+        if (part) frag.appendChild(document.createTextNode(part));
+        if (index < parts.length - 1) {
+          const a = document.createElement('a');
+          a.href = href;
+          a.textContent = text;
+          a.style.color = '#F5A623';
+          a.style.fontWeight = '800';
+          if (onClick) a.addEventListener('click', onClick);
+          frag.appendChild(a);
+        }
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    done.add(text);
+    linkedTextRoots.set(root, done);
+  }
+
+  function showLicense(event){
+    event.preventDefault();
+    const licenseTab = Array.from(document.querySelectorAll('.nav-tab')).find((tab) => tab.getAttribute('onclick')?.includes("'license'"));
+    if (typeof window.showSection === 'function') window.showSection('license', licenseTab || document.querySelector('.nav-tab'));
+    setTimeout(() => document.getElementById('sec-license')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }
+
+  function applyEmployerLinks(){
+    const about = document.getElementById('sec-about');
+    const license = document.getElementById('sec-license');
+    linkText(about, 'شرکت گیتی‌فاز', 'https://www.gitifaz.com/');
+    linkText(about, 'گیتی‌فاز', 'https://www.gitifaz.com/');
+    linkText(about, 'گروه توسعه انرژی گیتی نورد', 'https://www.gitifaz.com/');
+    linkText(about, 'پروانه رسمی خرده‌فروشی برق از وزارت نیرو', '#sec-license', showLicense);
+    linkText(license, 'گروه توسعه انرژی گیتی نورد', 'https://www.gitifaz.com/');
+  }
+
+  async function applyServerSettings(){
+    try {
+      const settings = await fetch('/api/settings').then((r) => r.json());
+      if (settings.marketRateNormal && document.getElementById('r-nor')) document.getElementById('r-nor').value = settings.marketRateNormal;
+      if (settings.marketRatePeak && document.getElementById('r-pk')) document.getElementById('r-pk').value = settings.marketRatePeak;
+      if (settings.marketRateLow && document.getElementById('r-lo')) document.getElementById('r-lo').value = settings.marketRateLow;
+      if (typeof window.calcMarketRate === 'function') window.calcMarketRate();
+
+      if (settings.licenseNumber) {
+        document.querySelectorAll('.label').forEach((label) => {
+          if (label.textContent.trim() === 'شماره پروانه') {
+            const value = label.parentElement?.querySelector('.value');
+            if (value) value.textContent = settings.licenseNumber;
+          }
+        });
+      }
+      if (settings.licenseDescription) {
+        const licenseSection = document.getElementById('sec-license');
+        const highlight = licenseSection?.querySelector('.highlight');
+        if (highlight) highlight.textContent = settings.licenseDescription;
+      }
+      if (settings.licenseImagePath) {
+        const img = document.querySelector('img[alt*="پروانه خرده"]');
+        if (img) img.src = settings.licenseImagePath;
+      }
+    } catch (error) {
+      console.warn('settings unavailable', error);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setupMobileMenu();
+      bindNumberFormatting();
+      applyEmployerLinks();
+      applyServerSettings();
+    });
+  } else {
+    setupMobileMenu();
+    bindNumberFormatting();
+    applyEmployerLinks();
+    applyServerSettings();
+  }
+})();
+</script>
+
 </head>
 <body>
 
@@ -2252,983 +3230,5 @@ window.showSection = function(name, btn) {
   if (name === 'solar') calcSolar();
 };
 </script>
-
-<style>
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-  body {
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-  .site-header {
-    box-shadow: 0 10px 30px rgba(0,0,0,.22);
-  }
-  .nav-tabs {
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(245,166,35,.75) rgba(7,21,41,.75);
-  }
-  .nav-tabs::-webkit-scrollbar { height: 6px; }
-  .nav-tabs::-webkit-scrollbar-track { background: rgba(7,21,41,.75); }
-  .nav-tabs::-webkit-scrollbar-thumb {
-    background: rgba(245,166,35,.75);
-    border-radius: 999px;
-  }
-  .nav-tab {
-    border-radius: 10px 10px 0 0;
-    letter-spacing: 0;
-  }
-  .section.active {
-    animation: safbaSectionFade .22s ease-out;
-  }
-  @keyframes safbaSectionFade {
-    from { opacity: .86; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .card {
-    border-color: rgba(120,170,240,.16) !important;
-    box-shadow: 0 18px 44px rgba(0,0,0,.20);
-  }
-  .card,
-  .bill-zone,
-  .rec,
-  .cta,
-  .cbox,
-  .kpi,
-  .pcard,
-  .bitem {
-    backdrop-filter: blur(16px);
-  }
-  .card:hover {
-    border-color: rgba(245,166,35,.22) !important;
-  }
-  input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
-  select,
-  textarea {
-    width: 100%;
-    min-height: 42px;
-    color: #eef3ff !important;
-    -webkit-text-fill-color: #eef3ff !important;
-    caret-color: #00c8e0;
-    border-radius: 10px !important;
-    border-color: rgba(120,170,240,.22) !important;
-    background: rgba(6,14,28,.72) !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
-  }
-  input:not([type="file"]):not([type="radio"]):not([type="checkbox"])::placeholder,
-  textarea::placeholder {
-    color: rgba(168,196,224,.62) !important;
-    -webkit-text-fill-color: rgba(168,196,224,.62) !important;
-    opacity: 1;
-  }
-  select option {
-    color: #eef3ff;
-    background: #08111f;
-  }
-  .wrap > header {
-    padding-inline: clamp(12px, 3vw, 28px);
-    text-align: center;
-  }
-  .wrap > header h1 {
-    max-width: 820px;
-    margin-inline: auto;
-    text-align: center;
-    line-height: 1.35;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .wrap > header .sub {
-    max-width: 780px;
-    margin-inline: auto;
-    text-align: center;
-  }
-  .field {
-    gap: 8px;
-  }
-  .field label {
-    display: block;
-    padding-inline: 8px;
-    line-height: 1.6;
-  }
-  .hint,
-  .help,
-  .muted {
-    padding-inline: 2px;
-  }
-  .card-title {
-    padding-inline: 8px;
-    line-height: 1.55;
-  }
-  .iw {
-    width: 100%;
-    min-width: 0;
-  }
-  .iw > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
-  .iw > select {
-    width: 100% !important;
-    padding: 11px 14px !important;
-  }
-  .iw:has(.utag) > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]) {
-    padding-left: 48px !important;
-  }
-  .utag {
-    left: 8px !important;
-    background: rgba(8,17,31,.92) !important;
-    border: 1px solid rgba(245,166,35,.18);
-    padding-inline: 8px !important;
-    min-width: auto !important;
-  }
-  input:not([type="file"]):not([type="radio"]):not([type="checkbox"]):focus,
-  select:focus,
-  textarea:focus {
-    border-color: rgba(0,200,224,.72) !important;
-    box-shadow: 0 0 0 3px rgba(0,200,224,.12), inset 0 1px 0 rgba(255,255,255,.04) !important;
-  }
-  .btn-teal,
-  .btn-gold,
-  .btn-cp,
-  .btn-cs,
-  .btn-re {
-    border-radius: 10px !important;
-    letter-spacing: 0;
-  }
-  .btn-teal,
-  .btn-gold {
-    min-height: 48px;
-    padding: 13px 18px !important;
-  }
-  #p1 > .btn-teal,
-  #p1 .btn-teal {
-    width: min(100%, 420px) !important;
-    max-width: 420px !important;
-    margin-inline: auto;
-  }
-  .btn-cp,
-  .btn-cs {
-    min-height: 42px;
-    padding: 10px 20px !important;
-  }
-  .hero,
-  .cta {
-    box-shadow: 0 18px 46px rgba(0,0,0,.18);
-  }
-  .section-header,
-  .page-title {
-    border-bottom: 1px solid rgba(120,170,240,.10);
-    padding-bottom: 10px;
-  }
-  .safba-mobile-menu-toggle { display: none; }
-  @media (max-width: 760px) {
-    html {
-      direction: rtl;
-    }
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    body {
-      direction: rtl;
-      width: 100%;
-    }
-    .wrap,
-    .container,
-    .section,
-    .card,
-    .cta,
-    .hero,
-    .bill-zone,
-    .rec {
-      max-width: 100vw !important;
-    }
-    .wrap {
-      width: auto !important;
-      margin: 0 !important;
-      padding: 22px 12px 58px !important;
-      overflow: hidden;
-    }
-    .container {
-      width: 100% !important;
-      margin: 22px 0 !important;
-      padding: 0 12px !important;
-    }
-    .card {
-      padding: 18px !important;
-      border-radius: 16px !important;
-      margin-bottom: 16px !important;
-    }
-    .card-title {
-      padding-inline: 6px !important;
-      gap: 8px !important;
-    }
-    .field label {
-      padding-inline: 6px !important;
-    }
-    .fgrid,
-    .cmp,
-    .krow,
-    .prow,
-    .bwrap {
-      grid-template-columns: 1fr !important;
-    }
-    .steps {
-      max-width: 100%;
-      gap: 4px;
-    }
-    .st { min-width: 52px; }
-    .st-line {
-      min-width: 14px;
-      max-width: 38px;
-    }
-    h1 {
-      width: min(100%, 330px) !important;
-      max-width: 330px !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-      font-size: 22px !important;
-      line-height: 1.45 !important;
-      text-align: center !important;
-      white-space: normal !important;
-      overflow-wrap: anywhere;
-    }
-    .card-title,
-    .section-header h2,
-    .page-title h1,
-    .page-title p {
-      max-width: 100% !important;
-      white-space: normal !important;
-      overflow-wrap: anywhere;
-    }
-    .card-title {
-      line-height: 1.65 !important;
-      align-items: flex-start !important;
-    }
-    .sub,
-    .section-sub,
-    .card p {
-      font-size: 12px !important;
-    }
-    input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
-    select,
-    textarea {
-      font-size: 13px !important;
-      min-width: 0;
-    }
-    .iw:has(.utag) > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]) {
-      padding-left: 46px !important;
-    }
-    .utag {
-      left: 8px;
-      max-width: 68px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .site-header {
-      min-height: 54px;
-      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
-      gap: 7px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 1002;
-      width: 100% !important;
-      max-width: 100% !important;
-      overflow: hidden;
-    }
-    .site-header .header-logo-icon {
-      order: 1;
-      width: 32px !important;
-      height: 32px !important;
-      border-width: 1px !important;
-    }
-    .site-header .header-title {
-      order: 2;
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      text-align: center;
-      font-size: 11px;
-      line-height: 1.35;
-      white-space: nowrap;
-    }
-    .site-header .header-title span {
-      display: block;
-      width: 100%;
-      margin: 0;
-      font-size: 7px;
-      line-height: 1.2;
-      letter-spacing: .45px;
-      text-align: center;
-    }
-    .site-header .header-safba {
-      order: 3;
-      display: block;
-      flex: 0 0 auto;
-      max-width: 58px;
-      padding-right: 8px;
-      border-right-width: 2px;
-      font-size: 13px;
-      line-height: 1;
-      letter-spacing: 1.4px;
-      white-space: nowrap;
-      text-align: right;
-    }
-    .site-header .header-safba small {
-      display: block;
-      margin-top: 3px;
-      font-size: 5.8px;
-      line-height: 1;
-      letter-spacing: .7px;
-    }
-    .safba-mobile-menu-toggle {
-      position: fixed;
-      top: var(--safba-header-height, 54px);
-      z-index: 1000;
-      left: 0 !important;
-      right: auto !important;
-      width: 100vw;
-      max-width: 100vw;
-      min-height: 52px;
-      display: block;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 14px;
-      border: 0;
-      border-top: 1px solid rgba(255,255,255,.06);
-      border-bottom: 3px solid #F5A623;
-      background: rgba(7,21,41,.97);
-      color: #eef3ff;
-      font-family: "Tahoma", "Vazirmatn", sans-serif;
-      box-shadow: 0 12px 26px rgba(0,0,0,.22);
-      cursor: pointer;
-      direction: ltr;
-    }
-    .safba-mobile-menu-spacer {
-      display: block;
-      height: calc(var(--safba-header-height, 54px) + 52px);
-      width: 100%;
-    }
-    .safba-mobile-menu-toggle .mobile-current-label {
-      min-width: 0;
-      position: absolute;
-      top: 50%;
-      left: 58px;
-      width: calc(100vw - 116px);
-      font-size: 12px;
-      font-weight: 800;
-      text-align: center;
-      direction: rtl;
-      transform: translateY(-50%);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .safba-mobile-menu-toggle .mobile-menu-icon,
-    .safba-mobile-menu-toggle .mobile-menu-chevron {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #0D2140;
-      border: 1px solid rgba(168,196,224,.25);
-      color: #F5A623;
-      position: absolute;
-      top: 9px;
-    }
-    .safba-mobile-menu-toggle .mobile-menu-icon { left: 14px; }
-    .safba-mobile-menu-toggle .mobile-menu-chevron { right: 14px; }
-    .safba-mobile-menu-toggle .mobile-menu-icon {
-      flex-direction: column;
-      gap: 4px;
-    }
-    .safba-mobile-menu-toggle .mobile-menu-icon i {
-      width: 16px;
-      height: 2px;
-      display: block;
-      border-radius: 99px;
-      background: currentColor;
-    }
-    .safba-mobile-menu-toggle[aria-expanded="true"] .mobile-menu-chevron {
-      transform: rotate(180deg);
-      background: #F5A623;
-      color: #071529;
-    }
-    .nav-tabs {
-      display: none;
-      position: fixed;
-      top: calc(var(--safba-header-height, 54px) + 52px);
-      z-index: 999;
-      left: 0 !important;
-      right: auto !important;
-      width: 100vw;
-      max-width: 100vw;
-      padding: 10px;
-      gap: 8px;
-      grid-template-columns: 1fr;
-      max-height: min(74vh, 560px);
-      overflow-x: hidden;
-      overflow-y: auto;
-      border-bottom: 3px solid #F5A623;
-      background: rgba(7,21,41,.985);
-      box-shadow: 0 20px 34px rgba(0,0,0,.34);
-      overscroll-behavior: contain;
-      direction: rtl;
-    }
-    .nav-tabs.mobile-open { display: grid; }
-    .nav-tab {
-      width: 100%;
-      min-height: 48px;
-      padding: 9px 11px;
-      margin: 0;
-      border: 1px solid rgba(168,196,224,.22);
-      border-radius: 8px;
-      justify-content: flex-start;
-      background: rgba(13,33,64,.92);
-      white-space: normal;
-      text-align: right;
-      box-shadow: none;
-    }
-    .nav-tab.active {
-      color: #08111f;
-      box-shadow: 0 8px 22px rgba(245,166,35,.22);
-    }
-    .nav-tab .tab-icon {
-      width: 30px;
-      height: 30px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
-      border-radius: 8px;
-      background: rgba(255,255,255,.08);
-      font-size: 15px;
-    }
-    .nav-tab.active .tab-icon { background: rgba(15,37,72,.12); }
-    .nav-tab .tab-sub {
-      font-size: 8.5px;
-      line-height: 1.55;
-      margin-top: 1px;
-    }
-    body.safba-menu-open { overflow-x: hidden; }
-  }
-  @media (min-width: 761px) {
-    .safba-mobile-menu-spacer { display: none; }
-  }
-</style>
-<script>
-(function(){
-  const faDigits = '۰۱۲۳۴۵۶۷۸۹';
-  const arDigits = '٠١٢٣٤٥٦٧٨٩';
-  const visibleNumericIds = [
-    'cons','total','c-peak','c-nor','c-low','eff-rate','demand','art16-kwh','art16-rials',
-    'sol-cap-req','land-l','land-w','roof-l','roof-w','shed-l','shed-w','shed-count','home-l','home-w'
-  ];
-  const normalizeDigits = (value) => String(value || '')
-    .replace(/[۰-۹]/g, (d) => String(faDigits.indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String(arDigits.indexOf(d)));
-  const cleanNumber = (value) => normalizeDigits(value).replace(/,/g, '').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
-  const formatNumber = (value) => {
-    const clean = cleanNumber(value);
-    if (!clean) return '';
-    const [integer, decimal] = clean.split('.');
-    const grouped = Number(integer || 0).toLocaleString('fa-IR');
-    return decimal === undefined ? grouped : grouped + '.' + decimal;
-  };
-  const setDisplayNumber = (id, value) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const numeric = Number(value) || 0;
-    el.dataset.raw = String(Math.round(numeric * 1000) / 1000);
-    el.value = formatNumber(el.dataset.raw);
-  };
-  const num = (id) => {
-    const el = document.getElementById(id);
-    if (!el) return 0;
-    const raw = el.dataset && el.dataset.raw ? el.dataset.raw : cleanNumber(el.value);
-    return Number(raw) || 0;
-  };
-  const val = (id) => (document.getElementById(id)?.value || '').trim();
-  const checked = (id) => Boolean(document.getElementById(id)?.checked);
-
-  window.fmt = function(n){ return Math.round(Number(n) || 0).toLocaleString('fa-IR'); };
-  window.getRialVal = num;
-  window.SafbaNumbers = { num, formatNumber, setDisplayNumber };
-
-  function bindNumberFormatting(){
-    visibleNumericIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el || el.dataset.safbaNumericBound) return;
-      el.dataset.safbaNumericBound = '1';
-      if (el.type === 'number') el.type = 'text';
-      el.inputMode = 'decimal';
-      if (el.value) setDisplayNumber(id, num(id) || cleanNumber(el.value));
-      el.addEventListener('input', () => {
-        const oldLength = el.value.length;
-        const clean = cleanNumber(el.value);
-        el.dataset.raw = clean;
-        el.value = formatNumber(clean);
-        try {
-          const delta = el.value.length - oldLength;
-          el.setSelectionRange(Math.max(0, el.selectionStart + delta), Math.max(0, el.selectionStart + delta));
-        } catch {}
-      });
-    });
-  }
-
-  function currentTabLabel(){
-    return 'منوی اصلی';
-  }
-
-  function updateMobileMenuLabel(){
-    const label = document.querySelector('.safba-mobile-menu-toggle .mobile-current-label');
-    if (label) label.textContent = currentTabLabel();
-  }
-
-  function closeMobileMenu(){
-    const nav = document.querySelector('.nav-tabs');
-    const toggle = document.querySelector('.safba-mobile-menu-toggle');
-    nav?.classList.remove('mobile-open');
-    toggle?.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('safba-menu-open');
-  }
-
-  function setupMobileMenu(){
-    const nav = document.querySelector('.nav-tabs');
-    if (!nav || document.querySelector('.safba-mobile-menu-toggle')) return;
-    nav.id = nav.id || 'main-nav-tabs';
-    const headerTitle = document.querySelector('.site-header .header-title');
-    const syncMenuFrame = () => {
-      const header = document.querySelector('.site-header');
-      const width = Math.floor(window.visualViewport?.width || window.innerWidth || document.documentElement.clientWidth);
-      if (width > 0 && width <= 760) {
-        if (headerTitle) {
-          const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-          if (titleNode) {
-            titleNode.textContent = titleNode.textContent.replace(/\s*\(SAFBA\)\s*/i, '').replace(/\s{2,}/g, ' ');
-          }
-        }
-        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 54) + 'px');
-        toggle.style.width = width + 'px';
-        toggle.style.maxWidth = width + 'px';
-        toggle.style.left = '0px';
-        toggle.style.right = 'auto';
-        nav.style.width = width + 'px';
-        nav.style.maxWidth = width + 'px';
-        nav.style.left = '0px';
-        nav.style.right = 'auto';
-        const label = toggle.querySelector('.mobile-current-label');
-        const chevron = toggle.querySelector('.mobile-menu-chevron');
-        if (label) label.style.width = Math.max(150, width - 116) + 'px';
-        if (chevron) {
-          chevron.style.left = Math.max(62, width - 48) + 'px';
-          chevron.style.right = 'auto';
-        }
-      } else {
-        toggle.removeAttribute('style');
-        nav.style.width = '';
-        nav.style.maxWidth = '';
-        nav.style.left = '';
-        nav.style.right = '';
-        if (headerTitle && headerTitle.dataset.originalTitle) {
-          const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-          if (titleNode) titleNode.textContent = headerTitle.dataset.originalTitle;
-        }
-        document.documentElement.style.setProperty('--safba-header-height', Math.ceil(header?.getBoundingClientRect().height || 70) + 'px');
-      }
-    };
-    if (headerTitle && !headerTitle.dataset.originalTitle) {
-      const titleNode = [...headerTitle.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-      if (titleNode) headerTitle.dataset.originalTitle = titleNode.textContent;
-    }
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'safba-mobile-menu-toggle';
-    toggle.setAttribute('aria-controls', nav.id);
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML = '<span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="mobile-current-label"></span><span class="mobile-menu-chevron" aria-hidden="true">⌄</span>';
-    toggle.addEventListener('click', () => {
-      syncMenuFrame();
-      const opened = nav.classList.toggle('mobile-open');
-      toggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
-      document.body.classList.toggle('safba-menu-open', opened);
-      updateMobileMenuLabel();
-    });
-    const spacer = document.createElement('div');
-    spacer.className = 'safba-mobile-menu-spacer';
-    nav.parentNode.insertBefore(toggle, nav);
-    nav.parentNode.insertBefore(spacer, nav);
-    syncMenuFrame();
-    window.addEventListener('resize', syncMenuFrame);
-    window.visualViewport?.addEventListener('resize', syncMenuFrame);
-    document.addEventListener('click', (event) => {
-      if (!nav.classList.contains('mobile-open')) return;
-      if (nav.contains(event.target) || toggle.contains(event.target)) return;
-      closeMobileMenu();
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMobileMenu();
-    });
-    updateMobileMenuLabel();
-  }
-
-  const previousShowSection = window.showSection;
-  if (typeof previousShowSection === 'function') {
-    window.showSection = function(name, btn){
-      previousShowSection.call(this, name, btn);
-      updateMobileMenuLabel();
-      closeMobileMenu();
-    };
-  }
-
-  async function postJson(url, payload) {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'ثبت اطلاعات با خطا روبه‌رو شد.');
-    return data;
-  }
-
-  window.submitCalculatorLead = async function(){
-    const phone = val('sub-phone');
-    const consumptionKwh = num('cons');
-    const currentTotalRial = num('total');
-    const effectiveRate = num('eff-rate');
-    if (!phone) { alert('لطفاً شماره تماس را وارد کنید.'); return; }
-    if (!consumptionKwh || !currentTotalRial || !effectiveRate) {
-      alert('لطفاً اطلاعات قبض را کامل وارد کنید و سپس درخواست را ثبت کنید.');
-      return;
-    }
-    try {
-      await postJson('/api/consultations', {
-        source: 'calculator',
-        billId: val('bill-id'),
-        phone,
-        subscriberType: val('sub-type') || 'industrial',
-        voltage: val('voltage') || 'unknown',
-        consumptionKwh,
-        currentTotalRial,
-        effectiveRate,
-        peakKwh: num('c-peak'),
-        midKwh: num('c-nor'),
-        lowKwh: num('c-low'),
-        demandKw: num('demand'),
-        period: val('period'),
-        article16Enabled: checked('art16-yes'),
-        article16Kwh: num('art16-kwh'),
-        article16Rials: num('art16-rials'),
-        billImageDataUrl: typeof uploadedBillDataUrl !== 'undefined' ? uploadedBillDataUrl : '',
-        note: 'درخواست مشاوره رایگان از گزارش ماشین‌حساب'
-      });
-      alert('درخواست شما ثبت شد. کارشناسان سافبا با شما تماس می‌گیرند.');
-    } catch (error) {
-      alert(error.message);
-    }
-  };
-
-  window.openCalculatorLeadFromContact = function(event){
-    event.preventDefault();
-    const calcTab = Array.from(document.querySelectorAll('.nav-tab')).find((tab) => tab.getAttribute('onclick')?.includes("'calc'"));
-    window.showSection('calc', calcTab || document.querySelector('.nav-tab'));
-    setTimeout(() => document.getElementById('sub-phone')?.focus(), 350);
-  };
-
-  const originalSolar = window.submitSolarRequest;
-  window.submitSolarRequest = async function(){
-    const name = val('sol-name');
-    const phone = val('sol-phone');
-    const hasLocation = ['land','roof','shed','home'].some((type) => checked('loc-' + type));
-    if (!name) { alert('لطفاً نام خود را وارد کنید.'); return; }
-    if (!phone) { alert('لطفاً شماره تماس خود را وارد کنید.'); return; }
-    if (!hasLocation) { alert('لطفاً حداقل یک محل احداث را انتخاب کنید.'); return; }
-
-    const homeBatYes = checked('home-bat-yes');
-    const selectedHours = document.querySelector('input[name="home-hours"]:checked')?.value || '';
-    const payload = {
-      source: 'solar',
-      contactName: name,
-      phone,
-      city: val('sol-city-name'),
-      requestedCapacityKwp: num('sol-cap-req'),
-      locations: {
-        land: checked('loc-land') ? { length: num('land-l'), width: num('land-w') } : null,
-        roof: checked('loc-roof') ? { length: num('roof-l'), width: num('roof-w'), type: val('roof-type') } : null,
-        shed: checked('loc-shed') ? { length: num('shed-l'), width: num('shed-w'), count: num('shed-count') || 1, roofType: val('shed-roof') } : null,
-        home: checked('loc-home') ? { length: num('home-l'), width: num('home-w'), battery: homeBatYes ? selectedHours + 'h' : 'no' } : null
-      },
-      note: val('sol-notes')
-    };
-
-    try {
-      await postJson('/api/consultations', payload);
-    } catch (error) {
-      alert(error.message);
-      return;
-    }
-
-  if (typeof originalSolar === 'function') originalSolar();
-  };
-
-  function visibleRateDefaults(){
-    const normal = num('r-nor') || 4300;
-    return {
-      normal,
-      peak: num('r-pk') || normal,
-      low: num('r-lo') || normal
-    };
-  }
-
-  window.calcMarketRate = function(){
-    const { normal, peak, low } = visibleRateDefaults();
-    const peakKwh = num('c-peak');
-    const midKwh = num('c-nor');
-    const lowKwh = num('c-low');
-    const splitTotal = peakKwh + midKwh + lowKwh;
-    const effective = splitTotal > 0 ? ((peakKwh * peak) + (midKwh * normal) + (lowKwh * low)) / splitTotal : normal;
-    const liveRate = document.getElementById('live-rate');
-    if (liveRate) liveRate.textContent = window.fmt(effective);
-    return effective;
-  };
-
-  window.autoFill = function(){
-    const peakKwh = num('c-peak');
-    const midKwh = num('c-nor');
-    const lowKwh = num('c-low');
-    const splitTotal = peakKwh + midKwh + lowKwh;
-    if (splitTotal > 0 && !num('cons')) setDisplayNumber('cons', splitTotal);
-    const total = splitTotal || num('cons');
-    if (total > 0) {
-      const pPk = document.getElementById('p-pk');
-      const pMid = document.getElementById('p-mid');
-      const pLo = document.getElementById('p-lo');
-      if (pPk) pPk.value = ((peakKwh / total) * 100).toFixed(2);
-      if (pMid) pMid.value = ((midKwh / total) * 100).toFixed(2);
-      if (pLo) pLo.value = ((lowKwh / total) * 100).toFixed(2);
-    }
-    window.calcMarketRate();
-  };
-
-  window.goStep2 = function(){
-    const consumption = num('cons');
-    const total = num('total');
-    const effective = num('eff-rate') || (consumption > 0 ? total / consumption : 0);
-    if (!consumption || !total || !effective) {
-      alert('لطفاً مصرف، مبلغ کل و نرخ مؤثر قبض را کامل وارد کنید.');
-      return;
-    }
-    setDisplayNumber('eff-rate', effective);
-    window.autoFill();
-    if (typeof window.showStep === 'function') window.showStep(2);
-  };
-
-  window.genReport = function(){
-    const consumption = num('cons');
-    const total = num('total');
-    if (!consumption || !total) {
-      alert('لطفاً ابتدا اطلاعات قبض را کامل کنید.');
-      return;
-    }
-
-    const { normal, peak, low } = visibleRateDefaults();
-    const peakKwh = num('c-peak');
-    const midKwh = num('c-nor');
-    const lowKwh = num('c-low');
-    const splitTotal = peakKwh + midKwh + lowKwh;
-    const marketRate = splitTotal > 0 ? ((peakKwh * peak) + (midKwh * normal) + (lowKwh * low)) / splitTotal : normal;
-    const marketCost = consumption * marketRate;
-    const currentRate = num('eff-rate') || (total / consumption);
-    const saving = total - marketCost;
-    const savingPercent = total > 0 ? (saving / total) * 100 : 0;
-    const annualSaving = saving * 12;
-    const subType = val('sub-type') || 'industrial';
-    const period = val('period');
-    const subNames = { industrial:'صنعتی', commercial:'تجاری', agricultural:'کشاورزی', government:'دولتی', hospital:'درمانی', other:'عمومی' };
-    const setText = (id, value) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = value;
-    };
-
-    setText('r-sav', window.fmt(saving));
-    setText('r-pct', savingPercent.toFixed(1).replace('.', '٫') + '٪ کاهش هزینه');
-    setText('r-cur', window.fmt(total));
-    setText('r-mkt', window.fmt(marketCost));
-    setText('k1', window.fmt(currentRate));
-    setText('k2', 'نرخ قراردادی');
-    setText('k3', Math.round(savingPercent) + '٪');
-    setText('bl-c', window.fmt(currentRate) + ' ریال');
-    setText('bl-m', '');
-    setText('pr1', window.fmt(saving));
-    setText('pr3', window.fmt(saving * 3));
-    setText('pr6', window.fmt(saving * 6));
-    setText('pr12', window.fmt(annualSaving));
-
-    const savingLabel = saving > 0 ? '<strong>' + window.fmt(saving) + ' ریال</strong> در هر ماه' : 'جزئی';
-    const annualLabel = '<strong>' + window.fmt(annualSaving) + ' ریال</strong>';
-    const pctLabel = '<em>' + savingPercent.toFixed(1) + '٪</em>';
-    const recBody = document.getElementById('rec-body');
-    if (recBody) {
-      recBody.innerHTML = saving > 0
-        ? 'مشترک ' + (subNames[subType] || 'عمومی') + ' عزیز، بر اساس تحلیل قبض دوره <em>' + period + '</em>، هزینه انرژی شما با تعرفه فعلی <strong>' + window.fmt(total) + ' ریال</strong> در ماه است. '
-          + 'با انتقال خرید برق به بازار از طریق <em>سامانه فروش برق ایران (سافبا (SAFBA))</em>، این مبلغ به <strong>' + window.fmt(marketCost) + ' ریال</strong> کاهش می‌یابد؛ '
-          + 'یعنی صرفه‌جویی ' + savingLabel + ' یا ' + pctLabel + ' کاهش هزینه. '
-          + 'در افق یک سال، این عدد به ' + annualLabel + ' می‌رسد؛ سرمایه‌ای که می‌تواند در بهبود بهره‌وری یا توسعه کسب‌وکار شما به‌کار رود. '
-          + 'نرخ مؤثر فعلی شما <strong>' + window.fmt(currentRate) + ' ریال/kWh</strong> است، در حالی که شرکت گیتی‌فاز با ارائه <strong>نرخ رقابتی ویژه</strong> که پس از عقد قرارداد اعلام می‌شود، منافع فوق‌العاده‌ای برای مشترک به ارمغان می‌آورد. '
-          + 'مصرف انرژی با نرخ مصوب وزارت نیرو یعنی پرداخت اضافی ' + pctLabel + ' در هر دوره؛ توصیه قاطع ما آغاز همکاری هرچه سریع‌تر است.'
-        : 'بر اساس نرخ‌های تنظیم‌شده، در شرایط فعلی صرفه‌جویی مستقیم محاسبه نمی‌شود. با این حال، مزایای دیگر بازار برق مانند <em>ثبات قیمت، شفافیت قرارداد</em> و <em>دسترسی به انرژی سبز</em> می‌تواند برای شما ارزش‌آفرینی کند. پیشنهاد می‌کنیم با کارشناسان سامانه سافبا (SAFBA) مشورت کنید تا بهترین ساختار قرارداد متناسب با الگوی مصرف شما طراحی شود.';
-    }
-
-    setText('cta-s', saving > 0
-      ? 'با صرفه‌جویی سالانه ' + window.fmt(annualSaving) + ' ریال، هر روز تأخیر هزینه دارد. همین امروز با ما تماس بگیرید.'
-      : 'کارشناسان گیتی فاز آماده ارائه بهترین راهکار متناسب با مصرف شما هستند.');
-    setText('report-bill-id', val('bill-id') || '—');
-    setText('report-sub-phone', val('sub-phone') || '—');
-
-    const art16Wrap = document.getElementById('report-art16-wrap');
-    const art16Kwh = num('art16-kwh');
-    const art16Rials = num('art16-rials');
-    if (art16Wrap) {
-      if (checked('art16-yes') && (art16Kwh || art16Rials)) {
-        art16Wrap.style.display = 'block';
-        setText('report-art16-kwh', art16Kwh ? window.fmt(art16Kwh) : '—');
-        setText('report-art16-rials', art16Rials ? window.fmt(art16Rials) : '—');
-      } else {
-        art16Wrap.style.display = 'none';
-      }
-    }
-
-    const billImgWrap = document.getElementById('report-bill-img-wrap');
-    const billPreview = document.getElementById('report-bill-preview');
-    if (typeof uploadedBillDataUrl !== 'undefined' && uploadedBillDataUrl && billImgWrap && billPreview) {
-      billPreview.src = uploadedBillDataUrl;
-      billImgWrap.style.display = 'block';
-    } else if (billImgWrap) {
-      billImgWrap.style.display = 'none';
-    }
-
-    const mx = Math.max(currentRate, marketRate, 1);
-    const bfC = document.getElementById('bf-c');
-    const bfM = document.getElementById('bf-m');
-    if (bfC) bfC.style.width = (currentRate / mx * 100) + '%';
-    if (bfM) bfM.style.width = (marketRate / mx * 100) + '%';
-
-    if (typeof window.setStep === 'function') window.setStep(3);
-    const p3 = document.getElementById('p3');
-    if (p3) {
-      p3.style.display = 'block';
-      p3.scrollIntoView({ behavior:'smooth', block:'start' });
-    }
-  };
-
-  const linkedTextRoots = new WeakMap();
-  function linkText(root, text, href, onClick){
-    if (!root) return;
-    const done = linkedTextRoots.get(root) || new Set();
-    if (done.has(text)) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (!node.nodeValue.includes(text)) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement?.closest('a')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach((node) => {
-      const parts = node.nodeValue.split(text);
-      const frag = document.createDocumentFragment();
-      parts.forEach((part, index) => {
-        if (part) frag.appendChild(document.createTextNode(part));
-        if (index < parts.length - 1) {
-          const a = document.createElement('a');
-          a.href = href;
-          a.textContent = text;
-          a.style.color = '#F5A623';
-          a.style.fontWeight = '800';
-          if (onClick) a.addEventListener('click', onClick);
-          frag.appendChild(a);
-        }
-      });
-      node.parentNode.replaceChild(frag, node);
-    });
-    done.add(text);
-    linkedTextRoots.set(root, done);
-  }
-
-  function showLicense(event){
-    event.preventDefault();
-    const licenseTab = Array.from(document.querySelectorAll('.nav-tab')).find((tab) => tab.getAttribute('onclick')?.includes("'license'"));
-    if (typeof window.showSection === 'function') window.showSection('license', licenseTab || document.querySelector('.nav-tab'));
-    setTimeout(() => document.getElementById('sec-license')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-  }
-
-  function applyEmployerLinks(){
-    const about = document.getElementById('sec-about');
-    const license = document.getElementById('sec-license');
-    linkText(about, 'شرکت گیتی‌فاز', 'https://www.gitifaz.com/');
-    linkText(about, 'گیتی‌فاز', 'https://www.gitifaz.com/');
-    linkText(about, 'گروه توسعه انرژی گیتی نورد', 'https://www.gitifaz.com/');
-    linkText(about, 'پروانه رسمی خرده‌فروشی برق از وزارت نیرو', '#sec-license', showLicense);
-    linkText(license, 'گروه توسعه انرژی گیتی نورد', 'https://www.gitifaz.com/');
-  }
-
-  async function applyServerSettings(){
-    try {
-      const settings = await fetch('/api/settings').then((r) => r.json());
-      if (settings.marketRateNormal && document.getElementById('r-nor')) document.getElementById('r-nor').value = settings.marketRateNormal;
-      if (settings.marketRatePeak && document.getElementById('r-pk')) document.getElementById('r-pk').value = settings.marketRatePeak;
-      if (settings.marketRateLow && document.getElementById('r-lo')) document.getElementById('r-lo').value = settings.marketRateLow;
-      if (typeof window.calcMarketRate === 'function') window.calcMarketRate();
-
-      if (settings.licenseNumber) {
-        document.querySelectorAll('.label').forEach((label) => {
-          if (label.textContent.trim() === 'شماره پروانه') {
-            const value = label.parentElement?.querySelector('.value');
-            if (value) value.textContent = settings.licenseNumber;
-          }
-        });
-      }
-      if (settings.licenseDescription) {
-        const licenseSection = document.getElementById('sec-license');
-        const highlight = licenseSection?.querySelector('.highlight');
-        if (highlight) highlight.textContent = settings.licenseDescription;
-      }
-      if (settings.licenseImagePath) {
-        const img = document.querySelector('img[alt*="پروانه خرده"]');
-        if (img) img.src = settings.licenseImagePath;
-      }
-    } catch (error) {
-      console.warn('settings unavailable', error);
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      setupMobileMenu();
-      bindNumberFormatting();
-      applyEmployerLinks();
-      applyServerSettings();
-    });
-  } else {
-    setupMobileMenu();
-    bindNumberFormatting();
-    applyEmployerLinks();
-    applyServerSettings();
-  }
-})();
-</script>
-
 </body>
 </html>
