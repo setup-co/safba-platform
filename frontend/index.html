@@ -1957,8 +1957,17 @@ function showSection(name, btn) {
 function fmt(n){ return Math.round(n).toLocaleString('fa-IR'); }
 
 // جداکننده سه‌تایی برای ورودی‌های ریالی
+function normalizeNumericInput(value) {
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  const ar = '٠١٢٣٤٥٦٧٨٩';
+  return String(value || '')
+    .replace(/[۰-۹]/g, d => String(fa.indexOf(d)))
+    .replace(/[٠-٩]/g, d => String(ar.indexOf(d)))
+    .replace(/[٬،,]/g, '');
+}
+
 function fmtRial(el) {
-  let raw = el.value.replace(/[^0-9]/g, '');
+  let raw = normalizeNumericInput(el.value).replace(/[^0-9]/g, '');
   if (raw === '') { el.value = ''; return; }
   el.value = Number(raw).toLocaleString('en-US');
   el.dataset.raw = raw;
@@ -1966,13 +1975,20 @@ function fmtRial(el) {
 function getRialVal(id) {
   const el = document.getElementById(id);
   if (!el) return 0;
-  const raw = el.dataset.raw || el.value.replace(/[^0-9]/g, '');
+  const raw = el.dataset.raw || normalizeNumericInput(el.value).replace(/[^0-9]/g, '');
+  return parseFloat(raw) || 0;
+}
+
+function getNumericVal(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const raw = el.dataset.raw || normalizeNumericInput(el.value).replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
   return parseFloat(raw) || 0;
 }
 
 // شناسه قبض — فقط عدد و حداکثر ۱۳ رقم
 function fmtBillId(el) {
-  el.value = el.value.replace(/[^0-9]/g, '').slice(0, 13);
+  el.value = normalizeNumericInput(el.value).replace(/[^0-9]/g, '').slice(0, 13);
 }
 
 function toggleArticle16(isYes) {
@@ -2026,9 +2042,9 @@ function resetPreview(){
 let rawPeakKwh=0, rawMidKwh=0, rawLowKwh=0;
 
 function autoFill(){
-  const pk=parseFloat(document.getElementById('c-peak').value)||0;
-  const nr=parseFloat(document.getElementById('c-nor').value)||0;
-  const lo=parseFloat(document.getElementById('c-low').value)||0;
+  const pk=getNumericVal('c-peak');
+  const nr=getNumericVal('c-nor');
+  const lo=getNumericVal('c-low');
   const tot=pk+nr+lo;
   if(tot>0){
     // also fill total cons if empty
@@ -2054,9 +2070,9 @@ function setStep(n){
 }
 
 function goStep2(){
-  const c=parseFloat(document.getElementById('cons').value)||0;
+  const c=getNumericVal('cons');
   const t=getRialVal('total');
-  const r=parseFloat(document.getElementById('eff-rate').value)||0;
+  const r=getNumericVal('eff-rate');
   if(!c||!t){ alert('لطفاً مصرف ماهانه و بهای انرژی پشتیبانی شده را وارد کنید.'); return; }
   if(!r){ alert('لطفاً نرخ انرژی پشتیبانی شده را از روی قبض وارد کنید.'); return; }
   setStep(2);
@@ -2067,9 +2083,9 @@ function goStep2(){
 }
 
 function calcMarketRate(){
-  const rNor=parseFloat(document.getElementById('r-nor').value)||0;
-  const rPk =parseFloat(document.getElementById('r-pk').value)||0;
-  const rLo =parseFloat(document.getElementById('r-lo').value)||0;
+  const rNor=getNumericVal('r-nor');
+  const rPk =getNumericVal('r-pk');
+  const rLo =getNumericVal('r-lo');
   const tot=rawPeakKwh+rawMidKwh+rawLowKwh;
   let eff=0;
   if(tot>0){
@@ -2079,14 +2095,14 @@ function calcMarketRate(){
 }
 
 function genReport(){
-  const cons =parseFloat(document.getElementById('cons').value)||0;
+  const cons =getNumericVal('cons');
   const total=getRialVal('total');
   const rNorStr = document.getElementById('r-nor').value;
   const rPkStr  = document.getElementById('r-pk').value;
   const rLoStr  = document.getElementById('r-lo').value;
-  const rNor =parseFloat(rNorStr)||4200;
-  const rPk  =parseFloat(rPkStr)||4200;
-  const rLo  =parseFloat(rLoStr)||4200;
+  const rNor =getNumericVal('r-nor')||4200;
+  const rPk  =getNumericVal('r-pk')||4200;
+  const rLo  =getNumericVal('r-lo')||4200;
   const subType=document.getElementById('sub-type').value;
   const period=document.getElementById('period').value;
 
@@ -2098,19 +2114,19 @@ function genReport(){
   const subNames={industrial:'صنعتی',commercial:'تجاری',agricultural:'کشاورزی',government:'دولتی',hospital:'درمانی',other:'عمومی'};
 
   // همیشه مقادیر را مستقیم از فیلدها بخوان (اگر autoFill اجرا نشده بود)
-  const pkF=parseFloat(document.getElementById('c-peak').value)||0;
-  const nrF=parseFloat(document.getElementById('c-nor').value)||0;
-  const loF=parseFloat(document.getElementById('c-low').value)||0;
+  const pkF=getNumericVal('c-peak');
+  const nrF=getNumericVal('c-nor');
+  const loF=getNumericVal('c-low');
   if(pkF||nrF||loF){ rawPeakKwh=pkF; rawMidKwh=nrF; rawLowKwh=loF; }
 
   const totKwh=rawPeakKwh+rawMidKwh+rawLowKwh;
   const mktRate = totKwh>0
     ? (rawPeakKwh*rPk+rawMidKwh*rNor+rawLowKwh*rLo)/totKwh
-    : (parseFloat(document.getElementById('p-pk').value)||0)/100*rPk
-      +(parseFloat(document.getElementById('p-mid').value)||0)/100*rNor
-      +(parseFloat(document.getElementById('p-lo').value)||0)/100*rLo;
+    : getNumericVal('p-pk')/100*rPk
+      +getNumericVal('p-mid')/100*rNor
+      +getNumericVal('p-lo')/100*rLo;
   const mktCost=cons*mktRate;
-  const curRate=parseFloat(document.getElementById('eff-rate').value)||(total/cons);
+  const curRate=getNumericVal('eff-rate')||(total/cons);
   const saving=total-mktCost;
   const savPct=(saving/total)*100;
 
