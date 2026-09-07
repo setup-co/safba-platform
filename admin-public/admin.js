@@ -139,6 +139,9 @@ settingsForm.addEventListener("submit", async (event) => {
     licensePreview.removeAttribute("src");
     licensePreview.style.display = "none";
   }
+  if (updated.knowledgeBaseFileName && knowledgeFileHint) {
+    knowledgeFileHint.textContent = `فایل فعلی: ${updated.knowledgeBaseFileName}`;
+  }
   alert("تنظیمات ذخیره شد.");
 });
 

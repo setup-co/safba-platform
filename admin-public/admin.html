@@ -25,6 +25,7 @@
       <nav class="admin-tabs" aria-label="منوی پنل مدیریت">
         <button class="admin-tab active" type="button" data-panel="formsPanel">فرم‌های ثبت‌شده</button>
         <button class="admin-tab" type="button" data-panel="valuesPanel">ضرایب و مقادیر</button>
+        <button class="admin-tab" type="button" data-panel="ragPanel">رگ سوالات و جواب‌ها</button>
         <button class="admin-tab" type="button" data-panel="licensePanel">مجوز و اعتبار</button>
         <button class="admin-tab" type="button" data-panel="chatPanel">تاریخچه چت‌های آنلاین</button>
       </nav>
@@ -48,15 +49,26 @@
             <div class="field"><label>نرخ کم‌باری</label><input name="marketRateLow" type="number"></div>
             <div class="field"><label>نام شرکت</label><input name="companyName"></div>
             <div class="field"><label>شماره تماس</label><input name="directPhone"></div>
-            <div class="field full">
-              <label>فایل پایگاه دانش ربات</label>
-              <input id="knowledgeFile" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv">
-              <input name="knowledgeBaseFileName" type="hidden">
-              <textarea name="knowledgeBaseText" placeholder="محتوای پایگاه دانش ربات پس از بارگذاری فایل در این قسمت قرار می‌گیرد."></textarea>
-              <p class="hint" id="knowledgeFileHint">فایل متنی سوالات متداول و پاسخ‌ها را بارگذاری کنید.</p>
-            </div>
           </div>
           <div class="actions"><button class="btn gold" type="submit">ذخیره تغییرات</button><button class="btn secondary" id="logout" type="button">خروج</button></div>
+        </div>
+
+        <div class="card admin-panel" id="ragPanel">
+          <h2 class="section-title">رگ سوالات و جواب‌ها</h2>
+          <p class="hint">فایل پایگاه دانش ربات را اینجا بارگذاری کنید. بهتر است فایل شامل سوالات متداول و پاسخ‌های کوتاه و روشن باشد.</p>
+          <div class="grid">
+            <div class="field full">
+              <label>بارگذاری فایل رگ / پایگاه دانش</label>
+              <input id="knowledgeFile" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv">
+              <input name="knowledgeBaseFileName" type="hidden">
+              <p class="hint" id="knowledgeFileHint">فایل متنی سوالات و جواب‌ها را انتخاب کنید.</p>
+            </div>
+            <div class="field full">
+              <label>متن پایگاه دانش ربات</label>
+              <textarea name="knowledgeBaseText" class="knowledge-textarea" placeholder="بعد از بارگذاری فایل، متن آن در این قسمت قرار می‌گیرد. امکان ویرایش دستی هم دارید."></textarea>
+            </div>
+          </div>
+          <div class="actions"><button class="btn gold" type="submit">ذخیره رگ ربات</button></div>
         </div>
 
         <div class="card admin-panel" id="licensePanel">

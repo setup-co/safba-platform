@@ -361,7 +361,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 .login-card { width: min(420px, 100%); }
 .admin-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 14px;
   padding: 8px;
@@ -388,6 +388,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 }
 .admin-panel { display: none; }
 .admin-panel.active { display: block; }
+.knowledge-textarea { min-height: 240px; line-height: 1.9; }
 .admin-table { width: 100%; border-collapse: collapse; min-width: 900px; }
 .admin-table th, .admin-table td { border-bottom: 1px solid var(--line); padding: 12px; text-align: right; vertical-align: top; }
 .admin-table th { color: var(--gold); font-size: 12px; }
