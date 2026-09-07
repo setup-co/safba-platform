@@ -4,7 +4,14 @@ const dashboard = document.querySelector("#dashboard");
 const settingsForm = document.querySelector("#settingsForm");
 const rows = document.querySelector("#rows");
 const licensePreview = document.querySelector("#licensePreview");
+const adminTabs = Array.from(document.querySelectorAll(".admin-tab"));
+const adminPanels = Array.from(document.querySelectorAll(".admin-panel"));
 let licenseImageDataUrl = "";
+
+function showPanel(panelId) {
+  adminPanels.forEach((panel) => panel.classList.toggle("active", panel.id === panelId));
+  adminTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.panel === panelId));
+}
 
 async function json(url, options = {}) {
   const response = await fetch(url, {
@@ -59,7 +66,16 @@ async function showDashboard() {
   await loadRows();
   login.style.display = "none";
   dashboard.style.display = "block";
+  showPanel("formsPanel");
 }
+
+adminTabs.forEach((tab) => {
+  tab.addEventListener("click", () => showPanel(tab.dataset.panel));
+});
+
+document.querySelectorAll("[data-switch-panel]").forEach((button) => {
+  button.addEventListener("click", () => showPanel(button.dataset.switchPanel));
+});
 
 login.addEventListener("submit", async (event) => {
   event.preventDefault();

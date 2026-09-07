@@ -358,6 +358,35 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 .footer span { direction: ltr; display: inline-block; margin-top: 4px; font-size: 11px; }
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .login-card { width: min(420px, 100%); }
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px;
+  border: 1px solid rgba(0, 200, 224, .12);
+  border-radius: 10px;
+  background: rgba(7,17,31,.72);
+}
+.admin-tab {
+  min-height: 42px;
+  border: 1px solid rgba(168,196,224,.18);
+  border-radius: 8px;
+  background: rgba(13,33,64,.86);
+  color: #a8c4e0;
+  font-size: 13px;
+  font-weight: 900;
+  transition: .18s ease;
+}
+.admin-tab:hover,
+.admin-tab.active {
+  color: #08111f;
+  border-color: var(--gold-bright);
+  background: var(--gold-bright);
+  box-shadow: 0 8px 22px rgba(245,166,35,.20);
+}
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
 .admin-table { width: 100%; border-collapse: collapse; min-width: 900px; }
 .admin-table th, .admin-table td { border-bottom: 1px solid var(--line); padding: 12px; text-align: right; vertical-align: top; }
 .admin-table th { color: var(--gold); font-size: 12px; }
@@ -398,6 +427,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
     padding: 10px 12px;
   }
   .hero, .grid, .split, .content-grid, .mini-grid, .license-grid, .green-box, .relationship, .work-hours { grid-template-columns: 1fr; }
+  .admin-tabs { grid-template-columns: 1fr; }
   .hero { padding-top: 24px; }
   .card { padding: 16px; }
   .check-row { white-space: normal; }

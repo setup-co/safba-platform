@@ -22,27 +22,13 @@
     </form>
 
     <section id="dashboard" style="display:none">
-      <div class="card">
-        <h2 class="section-title">ضرایب و اطلاعات سامانه</h2>
-        <form id="settingsForm" class="grid">
-          <div class="field"><label>نرخ عادی</label><input name="marketRateNormal" type="number"></div>
-          <div class="field"><label>نرخ اوج</label><input name="marketRatePeak" type="number"></div>
-          <div class="field"><label>نرخ کم‌باری</label><input name="marketRateLow" type="number"></div>
-          <div class="field"><label>نام شرکت</label><input name="companyName"></div>
-          <div class="field"><label>شماره تماس</label><input name="directPhone"></div>
-          <div class="field"><label>شماره مجوز</label><input name="licenseNumber"></div>
-          <div class="field full"><label>توضیح قابل نمایش برای مجوز</label><textarea name="licenseDescription" placeholder="متنی که در صفحه مجوز و اعتبار نمایش داده می‌شود"></textarea></div>
-          <div class="field full">
-            <label>تصویر پروانه خرده‌فروشی برق</label>
-            <input name="licenseImage" type="file" accept="image/jpeg,image/png,image/webp">
-            <img id="licensePreview" class="admin-preview" alt="تصویر فعلی پروانه" style="display:none">
-            <label class="check-row admin-check"><input name="licenseImageDelete" type="checkbox"> حذف تصویر فعلی پروانه از سایت</label>
-          </div>
-          <div class="actions"><button class="btn gold" type="submit">ذخیره تنظیمات</button><button class="btn secondary" id="logout" type="button">خروج</button></div>
-        </form>
-      </div>
+      <nav class="admin-tabs" aria-label="منوی پنل مدیریت">
+        <button class="admin-tab active" type="button" data-panel="formsPanel">فرم‌های ثبت‌شده</button>
+        <button class="admin-tab" type="button" data-panel="valuesPanel">ضرایب و مقادیر</button>
+        <button class="admin-tab" type="button" data-panel="licensePanel">مجوز و اعتبار</button>
+      </nav>
 
-      <div class="card" style="margin-top:16px">
+      <div class="card admin-panel active" id="formsPanel">
         <h2 class="section-title">فرم‌های ثبت‌شده</h2>
         <div class="table-wrap">
           <table class="admin-table">
@@ -51,6 +37,36 @@
           </table>
         </div>
       </div>
+
+      <form id="settingsForm">
+        <div class="card admin-panel" id="valuesPanel">
+          <h2 class="section-title">ضرایب و مقادیر</h2>
+          <div class="grid">
+            <div class="field"><label>نرخ عادی</label><input name="marketRateNormal" type="number"></div>
+            <div class="field"><label>نرخ اوج</label><input name="marketRatePeak" type="number"></div>
+            <div class="field"><label>نرخ کم‌باری</label><input name="marketRateLow" type="number"></div>
+            <div class="field"><label>نام شرکت</label><input name="companyName"></div>
+            <div class="field"><label>شماره تماس</label><input name="directPhone"></div>
+          </div>
+          <div class="actions"><button class="btn gold" type="submit">ذخیره تغییرات</button><button class="btn secondary" id="logout" type="button">خروج</button></div>
+        </div>
+
+        <div class="card admin-panel" id="licensePanel">
+          <h2 class="section-title">مجوز و اعتبار</h2>
+          <div class="grid">
+            <div class="field"><label>شماره مجوز</label><input name="licenseNumber"></div>
+            <div class="field full"><label>توضیح قابل نمایش برای مجوز</label><textarea name="licenseDescription" placeholder="متنی که در صفحه مجوز و اعتبار نمایش داده می‌شود"></textarea></div>
+            <div class="field full">
+              <label>تصویر پروانه خرده‌فروشی برق</label>
+              <input name="licenseImage" type="file" accept="image/jpeg,image/png,image/webp">
+              <img id="licensePreview" class="admin-preview" alt="تصویر فعلی پروانه" style="display:none">
+              <label class="check-row admin-check"><input name="licenseImageDelete" type="checkbox"> حذف تصویر فعلی پروانه از سایت</label>
+            </div>
+          </div>
+          <div class="actions"><button class="btn gold" type="submit">ذخیره مجوز</button><button class="btn secondary" type="button" data-switch-panel="valuesPanel">بازگشت به ضرایب</button></div>
+        </div>
+      </form>
+
     </section>
   </main>
   <script src="/admin.js"></script>
