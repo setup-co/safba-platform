@@ -399,6 +399,11 @@ async function serveStatic(req, res, url) {
     return await serveFile(res, fullPath);
   }
 
+  if (url.pathname === "/admin") {
+    res.writeHead(302, { Location: "/admin.html" });
+    return res.end();
+  }
+
   if (["/admin.html", "/admin.js", "/admin-styles.css"].includes(url.pathname)) {
     const fullPath = safeStaticPath(ADMIN_DIR, url.pathname);
     if (!fullPath) {
