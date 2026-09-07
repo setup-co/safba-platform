@@ -68,6 +68,21 @@ await db.query(`
     status TEXT NOT NULL DEFAULT 'new',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+
+  CREATE TABLE IF NOT EXISTS chat_sessions (
+    id BIGSERIAL PRIMARY KEY,
+    public_id TEXT UNIQUE NOT NULL,
+    phone TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS chat_messages (
+    id BIGSERIAL PRIMARY KEY,
+    session_id BIGINT NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    content TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 `);
 
 async function ensureColumn(table, column, definition) {
@@ -92,6 +107,8 @@ const defaultSettings = {
   licenseNumber: "۴۲۱-۱۴۰۴-۱۸۶۱",
   licenseDescription: "پروانه خرده‌فروشی برق صادره از وزارت نیرو جمهوری اسلامی ایران برای شرکت خدمات فنی و مهندسی گیتی‌فاز. فعالیت‌های سامانه سافبا در چارچوب این مجوز و با پشتوانه قانونی شرکت گیتی‌فاز انجام می‌شود.",
   licenseImagePath: "/uploads/license-retail-default.jpg",
+  knowledgeBaseText: "",
+  knowledgeBaseFileName: "",
 };
 
 for (const [key, value] of Object.entries(defaultSettings)) {
@@ -143,6 +160,12 @@ async function settings() {
   }));
 }
 
+async function publicSettings() {
+  const allSettings = await settings();
+  const { knowledgeBaseText, ...safeSettings } = allSettings;
+  return safeSettings;
+}
+
 function calculate(input, rates) {
   const cons = Number(input.consumptionKwh || 0);
   const total = Number(input.currentTotalRial || 0);
@@ -172,6 +195,97 @@ function calculate(input, rates) {
       twelveMonths: saving * 12,
     },
   };
+}
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[ي]/g, "ی")
+    .replace(/[ك]/g, "ک")
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const stopWords = new Set(["از", "به", "با", "در", "را", "و", "یا", "که", "این", "آن", "برای", "های", "است", "چیست", "چیه", "می", "شود", "کنید", "کردن"]);
+
+function tokenize(value) {
+  return normalizeText(value).split(" ").filter((word) => word.length > 2 && !stopWords.has(word));
+}
+
+function retrieveKnowledge(question, knowledgeText) {
+  const chunks = String(knowledgeText || "")
+    .split(/\n{2,}|(?<=[.؟!])\s+/u)
+    .map((chunk) => chunk.trim())
+    .filter((chunk) => chunk.length >= 24)
+    .slice(0, 400);
+  if (!chunks.length) return { relevant: false, chunks: [] };
+
+  const questionTerms = tokenize(question);
+  if (!questionTerms.length) return { relevant: false, chunks: [] };
+  const scored = chunks.map((chunk) => {
+    const normalizedChunk = normalizeText(chunk);
+    let score = 0;
+    for (const term of questionTerms) {
+      if (normalizedChunk.includes(term)) score += term.length > 4 ? 2 : 1;
+    }
+    return { chunk, score };
+  }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
+
+  return {
+    relevant: scored.length > 0 && scored[0].score >= Math.min(3, Math.max(1, Math.ceil(questionTerms.length / 3))),
+    chunks: scored.slice(0, 5).map((item) => item.chunk),
+  };
+}
+
+async function callArvanAi(question, context) {
+  const apiUrl = process.env.ARVAN_AI_API_URL || process.env.ARVAN_AI_ENDPOINT_URL;
+  const apiKey = process.env.ARVAN_AI_API_KEY;
+  const model = process.env.ARVAN_AI_MODEL || "default";
+  if (!apiUrl || !apiKey) return null;
+
+  const response = await fetch(apiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      max_tokens: 450,
+      messages: [
+        {
+          role: "system",
+          content: "شما ربات پاسخ‌گوی سایت سافبا هستید. فقط بر اساس متن پایگاه دانش پاسخ بده. اگر پاسخ در متن نیست دقیقاً بگو: این پیام خارج از حیطه پاسخگویی تعیین شده من است. پاسخ کوتاه، دقیق، فارسی و محترمانه باشد.",
+        },
+        {
+          role: "user",
+          content: `پایگاه دانش:\n${context}\n\nپرسش کاربر:\n${question}`,
+        },
+      ],
+    }),
+  });
+  if (!response.ok) throw new Error(`arvan_ai_${response.status}`);
+  const data = await response.json();
+  return data?.choices?.[0]?.message?.content || data?.result?.content || data?.content || null;
+}
+
+function fallbackKnowledgeAnswer(chunks) {
+  if (!chunks.length) return "پایگاه دانش ربات هنوز در پنل مدیریت بارگذاری نشده است.";
+  return `بر اساس پایگاه دانش سافبا:\n${chunks[0]}`;
+}
+
+async function sendText(res, status, body, headers = {}) {
+  const text = String(body || "");
+  res.writeHead(status, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Content-Length": Buffer.byteLength(text, "utf8"),
+    ...headers,
+  });
+  res.end(text);
 }
 
 async function readJson(req, maxBytes = 4_000_000) {
@@ -210,7 +324,7 @@ async function clearUploadedImage(publicPath) {
 
 async function handleApi(req, res, url) {
   if (req.method === "GET" && url.pathname === "/api/settings") {
-    return send(res, 200, await settings());
+    return send(res, 200, await publicSettings());
   }
 
   if (req.method === "POST" && url.pathname === "/api/calculate") {
@@ -273,6 +387,50 @@ async function handleApi(req, res, url) {
     return send(res, 201, { id: insert.rows[0].id, result });
   }
 
+  if (req.method === "POST" && url.pathname === "/api/chat/start") {
+    const body = await readJson(req, 64_000);
+    const phone = String(body.phone || "").trim();
+    if (!/^09\d{9}$/.test(phone)) {
+      return send(res, 422, { error: "شماره موبایل را به صورت 09xxxxxxxxx وارد کنید." });
+    }
+    const publicId = crypto.randomBytes(18).toString("hex");
+    const insert = await db.query("INSERT INTO chat_sessions (public_id, phone) VALUES ($1, $2) RETURNING public_id", [publicId, phone]);
+    const greeting = "سلام، من دستیار آنلاین سافبا هستم. سوال خود را درباره خدمات و اطلاعات سافبا بپرسید.";
+    await db.query("INSERT INTO chat_messages (session_id, role, content) SELECT id, 'assistant', $2 FROM chat_sessions WHERE public_id = $1", [publicId, greeting]);
+    return send(res, 201, { sessionId: insert.rows[0].public_id, message: greeting });
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/chat/message") {
+    const body = await readJson(req, 128_000);
+    const sessionId = String(body.sessionId || "");
+    const message = String(body.message || "").trim();
+    if (!sessionId || !message) return send(res, 422, { error: "پیام نامعتبر است." });
+
+    const session = (await db.query("SELECT id FROM chat_sessions WHERE public_id = $1", [sessionId])).rows[0];
+    if (!session) return send(res, 404, { error: "نشست چت پیدا نشد." });
+
+    await db.query("INSERT INTO chat_messages (session_id, role, content) VALUES ($1, 'user', $2)", [session.id, message]);
+    const appSettings = await settings();
+    const retrieved = retrieveKnowledge(message, appSettings.knowledgeBaseText || "");
+    const outOfScope = "این پیام خارج از حیطه پاسخگویی تعیین شده من است.";
+    let answer = outOfScope;
+
+    if (retrieved.relevant) {
+      try {
+        answer = (await callArvanAi(message, retrieved.chunks.join("\n\n---\n\n"))) || fallbackKnowledgeAnswer(retrieved.chunks);
+      } catch (error) {
+        console.error("Arvan AI error:", error.message);
+        answer = fallbackKnowledgeAnswer(retrieved.chunks);
+      }
+      if (!answer || /خارج از حیطه/.test(answer) && retrieved.chunks.length) {
+        answer = fallbackKnowledgeAnswer(retrieved.chunks);
+      }
+    }
+
+    await db.query("INSERT INTO chat_messages (session_id, role, content) VALUES ($1, 'assistant', $2)", [session.id, answer]);
+    return send(res, 200, { answer });
+  }
+
   if (req.method === "POST" && url.pathname === "/api/admin/login") {
     const body = await readJson(req);
     const admin = (await db.query("SELECT * FROM admins WHERE username = $1", [body.username || ""])).rows[0];
@@ -296,6 +454,42 @@ async function handleApi(req, res, url) {
     if (req.method === "GET" && url.pathname === "/api/admin/consultations") {
       const rows = (await db.query("SELECT *, calculation_json::text AS calculation_json FROM consultations ORDER BY created_at DESC")).rows;
       return send(res, 200, rows.map((row) => ({ ...row, calculation: JSON.parse(row.calculation_json) })));
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/admin/chat-sessions") {
+      const rows = (await db.query(`
+        SELECT
+          s.id,
+          s.phone,
+          s.created_at,
+          COUNT(m.id) AS message_count,
+          MAX(m.created_at) AS last_message_at
+        FROM chat_sessions s
+        LEFT JOIN chat_messages m ON m.session_id = s.id
+        GROUP BY s.id
+        ORDER BY COALESCE(MAX(m.created_at), s.created_at) DESC
+      `)).rows;
+      return send(res, 200, rows);
+    }
+
+    if (req.method === "GET" && /^\/api\/admin\/chat-sessions\/\d+\.txt$/.test(url.pathname)) {
+      const id = Number(url.pathname.match(/(\d+)\.txt$/)?.[1]);
+      const session = (await db.query("SELECT id, phone, created_at FROM chat_sessions WHERE id = $1", [id])).rows[0];
+      if (!session) return sendText(res, 404, "not found");
+      const messages = (await db.query("SELECT role, content, created_at FROM chat_messages WHERE session_id = $1 ORDER BY created_at ASC", [id])).rows;
+      const lines = [
+        `شماره موبایل: ${session.phone}`,
+        `زمان شروع: ${new Date(session.created_at).toLocaleString("fa-IR")}`,
+        "",
+        ...messages.map((message) => {
+          const role = message.role === "user" ? "کاربر" : "ربات";
+          return `[${new Date(message.created_at).toLocaleString("fa-IR")}] ${role}:\n${message.content}`;
+        }),
+        "",
+      ];
+      return sendText(res, 200, lines.join("\n\n"), {
+        "Content-Disposition": `attachment; filename="safba-chat-${session.phone}-${id}.txt"`,
+      });
     }
 
     if (req.method === "PATCH" && url.pathname.startsWith("/api/admin/consultations/")) {

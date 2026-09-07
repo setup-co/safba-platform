@@ -3289,5 +3289,205 @@ window.showSection = function(name, btn) {
   if (name === 'solar') calcSolar();
 };
 </script>
+<style>
+  .safba-chat-launcher {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 80;
+    border: 1px solid rgba(245,166,35,.45);
+    border-radius: 999px;
+    background: linear-gradient(135deg,#f5a623,#c9a84c);
+    color: #08111f;
+    box-shadow: 0 14px 36px rgba(0,0,0,.32);
+    padding: 11px 16px;
+    font-family: Vazirmatn,Tahoma,sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .safba-chat-panel {
+    position: fixed;
+    right: 18px;
+    bottom: 76px;
+    z-index: 80;
+    width: min(360px, calc(100vw - 28px));
+    height: min(540px, calc(100vh - 118px));
+    display: none;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    border: 1px solid rgba(0,200,224,.18);
+    border-radius: 14px;
+    background: rgba(8,17,31,.98);
+    box-shadow: 0 24px 60px rgba(0,0,0,.42);
+    font-family: Vazirmatn,Tahoma,sans-serif;
+    direction: rtl;
+  }
+  .safba-chat-panel.open { display: grid; }
+  .safba-chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #1a3c6e;
+    border-bottom: 2px solid #f5a623;
+  }
+  .safba-chat-head strong { color: #eef3ff; font-size: 13px; }
+  .safba-chat-head span { display: block; color: #f5a623; font-size: 10px; direction: ltr; }
+  .safba-chat-close {
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 8px;
+    background: rgba(8,17,31,.52);
+    color: #eef3ff;
+    cursor: pointer;
+  }
+  .safba-chat-messages {
+    padding: 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .safba-chat-msg {
+    max-width: 88%;
+    padding: 9px 11px;
+    border-radius: 12px;
+    line-height: 1.85;
+    font-size: 12px;
+    white-space: pre-wrap;
+  }
+  .safba-chat-msg.bot {
+    align-self: flex-start;
+    color: #dcecff;
+    background: rgba(15,37,72,.9);
+    border: 1px solid rgba(0,200,224,.12);
+  }
+  .safba-chat-msg.user {
+    align-self: flex-end;
+    color: #08111f;
+    background: #f5a623;
+  }
+  .safba-chat-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid rgba(0,200,224,.12);
+    background: rgba(6,14,28,.96);
+  }
+  .safba-chat-form input {
+    min-height: 40px;
+    border: 1px solid rgba(168,196,224,.22);
+    border-radius: 10px;
+    background: rgba(8,17,31,.86);
+    color: #eef3ff;
+    padding: 9px 11px;
+    outline: 0;
+  }
+  .safba-chat-form button {
+    min-width: 64px;
+    border: 0;
+    border-radius: 10px;
+    background: #00c8e0;
+    color: #08111f;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  @media (max-width: 760px) {
+    .safba-chat-launcher { right: 12px; bottom: 12px; padding: 10px 14px; }
+    .safba-chat-panel { right: 10px; bottom: 66px; width: calc(100vw - 20px); height: min(520px, calc(100vh - 92px)); }
+  }
+</style>
+<button class="safba-chat-launcher" id="safbaChatLauncher" type="button">💬 چت آنلاین</button>
+<section class="safba-chat-panel" id="safbaChatPanel" aria-label="چت آنلاین سافبا">
+  <div class="safba-chat-head">
+    <div><strong>دستیار آنلاین سافبا</strong><span>SAFBA ONLINE CHAT</span></div>
+    <button class="safba-chat-close" id="safbaChatClose" type="button" aria-label="بستن">×</button>
+  </div>
+  <div class="safba-chat-messages" id="safbaChatMessages"></div>
+  <form class="safba-chat-form" id="safbaChatForm">
+    <input id="safbaChatInput" inputmode="tel" autocomplete="tel" placeholder="شماره موبایل">
+    <button type="submit">ارسال</button>
+  </form>
+</section>
+<script>
+(function(){
+  const launcher = document.getElementById('safbaChatLauncher');
+  const panel = document.getElementById('safbaChatPanel');
+  const close = document.getElementById('safbaChatClose');
+  const messages = document.getElementById('safbaChatMessages');
+  const form = document.getElementById('safbaChatForm');
+  const input = document.getElementById('safbaChatInput');
+  let sessionId = sessionStorage.getItem('safba_chat_session') || '';
+  let waitingForPhone = !sessionId;
+
+  function addMessage(role, text){
+    const bubble = document.createElement('div');
+    bubble.className = 'safba-chat-msg ' + role;
+    bubble.textContent = text;
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function setBusy(isBusy){
+    input.disabled = isBusy;
+    form.querySelector('button').disabled = isBusy;
+  }
+
+  launcher.addEventListener('click', () => {
+    panel.classList.add('open');
+    if (!messages.children.length) {
+      addMessage('bot', sessionId ? 'سلام، سوال خود را درباره خدمات سافبا بپرسید.' : 'سلام، به چت آنلاین سافبا خوش آمدید. لطفاً شماره موبایل خود را وارد کنید.');
+    }
+    input.focus();
+  });
+  close.addEventListener('click', () => panel.classList.remove('open'));
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage('user', text);
+    input.value = '';
+    setBusy(true);
+    try {
+      if (waitingForPhone) {
+        const response = await fetch('/api/chat/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: text })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'شماره موبایل معتبر نیست.');
+        sessionId = data.sessionId;
+        sessionStorage.setItem('safba_chat_session', sessionId);
+        waitingForPhone = false;
+        input.placeholder = 'سوال خود را بنویسید';
+        addMessage('bot', data.message);
+      } else {
+        const response = await fetch('/api/chat/message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, message: text })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'ارسال پیام با خطا روبه‌رو شد.');
+        addMessage('bot', data.answer);
+      }
+    } catch (error) {
+      addMessage('bot', error.message || 'خطا در ارتباط با ربات.');
+    } finally {
+      setBusy(false);
+      input.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>

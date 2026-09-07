@@ -3,10 +3,23 @@ const login = document.querySelector("#login");
 const dashboard = document.querySelector("#dashboard");
 const settingsForm = document.querySelector("#settingsForm");
 const rows = document.querySelector("#rows");
+const chatRows = document.querySelector("#chatRows");
 const licensePreview = document.querySelector("#licensePreview");
+const knowledgeFile = document.querySelector("#knowledgeFile");
+const knowledgeFileHint = document.querySelector("#knowledgeFileHint");
 const adminTabs = Array.from(document.querySelectorAll(".admin-tab"));
 const adminPanels = Array.from(document.querySelectorAll(".admin-panel"));
 let licenseImageDataUrl = "";
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
 
 function showPanel(panelId) {
   adminPanels.forEach((panel) => panel.classList.toggle("active", panel.id === panelId));
@@ -29,6 +42,9 @@ async function loadSettings() {
     if (settingsForm.elements[key] && settingsForm.elements[key].type !== "file") {
       settingsForm.elements[key].value = value;
     }
+  }
+  if (settings.knowledgeBaseFileName && knowledgeFileHint) {
+    knowledgeFileHint.textContent = `فایل فعلی: ${settings.knowledgeBaseFileName}`;
   }
   if (settings.licenseImagePath) {
     licensePreview.src = settings.licenseImagePath;
@@ -61,16 +77,34 @@ async function loadRows() {
   `).join("");
 }
 
+async function loadChats() {
+  const data = await json("/api/admin/chat-sessions");
+  chatRows.innerHTML = data.length ? data.map((item) => `
+    <tr>
+      <td>${fa.format(item.id)}</td>
+      <td dir="ltr">${escapeHtml(item.phone)}</td>
+      <td>${new Date(item.created_at).toLocaleString("fa-IR")}</td>
+      <td>${item.last_message_at ? new Date(item.last_message_at).toLocaleString("fa-IR") : "-"}</td>
+      <td>${fa.format(Number(item.message_count || 0))}</td>
+      <td><a class="btn secondary small" href="/api/admin/chat-sessions/${item.id}.txt">دانلود متن چت</a></td>
+    </tr>
+  `).join("") : `<tr><td colspan="6">هنوز چتی ثبت نشده است.</td></tr>`;
+}
+
 async function showDashboard() {
   await loadSettings();
   await loadRows();
+  await loadChats();
   login.style.display = "none";
   dashboard.style.display = "block";
   showPanel("formsPanel");
 }
 
 adminTabs.forEach((tab) => {
-  tab.addEventListener("click", () => showPanel(tab.dataset.panel));
+  tab.addEventListener("click", async () => {
+    showPanel(tab.dataset.panel);
+    if (tab.dataset.panel === "chatPanel") await loadChats();
+  });
 });
 
 document.querySelectorAll("[data-switch-panel]").forEach((button) => {
@@ -106,6 +140,18 @@ settingsForm.addEventListener("submit", async (event) => {
     licensePreview.style.display = "none";
   }
   alert("تنظیمات ذخیره شد.");
+});
+
+knowledgeFile.addEventListener("change", () => {
+  const file = knowledgeFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    settingsForm.elements.knowledgeBaseText.value = reader.result || "";
+    settingsForm.elements.knowledgeBaseFileName.value = file.name;
+    knowledgeFileHint.textContent = `فایل آماده ذخیره: ${file.name}`;
+  };
+  reader.readAsText(file, "utf-8");
 });
 
 settingsForm.elements.licenseImage.addEventListener("change", () => {

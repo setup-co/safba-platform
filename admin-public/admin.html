@@ -26,6 +26,7 @@
         <button class="admin-tab active" type="button" data-panel="formsPanel">فرم‌های ثبت‌شده</button>
         <button class="admin-tab" type="button" data-panel="valuesPanel">ضرایب و مقادیر</button>
         <button class="admin-tab" type="button" data-panel="licensePanel">مجوز و اعتبار</button>
+        <button class="admin-tab" type="button" data-panel="chatPanel">تاریخچه چت‌های آنلاین</button>
       </nav>
 
       <div class="card admin-panel active" id="formsPanel">
@@ -47,6 +48,13 @@
             <div class="field"><label>نرخ کم‌باری</label><input name="marketRateLow" type="number"></div>
             <div class="field"><label>نام شرکت</label><input name="companyName"></div>
             <div class="field"><label>شماره تماس</label><input name="directPhone"></div>
+            <div class="field full">
+              <label>فایل پایگاه دانش ربات</label>
+              <input id="knowledgeFile" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv">
+              <input name="knowledgeBaseFileName" type="hidden">
+              <textarea name="knowledgeBaseText" placeholder="محتوای پایگاه دانش ربات پس از بارگذاری فایل در این قسمت قرار می‌گیرد."></textarea>
+              <p class="hint" id="knowledgeFileHint">فایل متنی سوالات متداول و پاسخ‌ها را بارگذاری کنید.</p>
+            </div>
           </div>
           <div class="actions"><button class="btn gold" type="submit">ذخیره تغییرات</button><button class="btn secondary" id="logout" type="button">خروج</button></div>
         </div>
@@ -66,6 +74,17 @@
           <div class="actions"><button class="btn gold" type="submit">ذخیره مجوز</button><button class="btn secondary" type="button" data-switch-panel="valuesPanel">بازگشت به ضرایب</button></div>
         </div>
       </form>
+
+      <div class="card admin-panel" id="chatPanel">
+        <h2 class="section-title">تاریخچه چت‌های آنلاین</h2>
+        <p class="hint">شماره موبایل کاربر و زمان آخرین پیام نمایش داده می‌شود. برای هر مورد می‌توانید فایل متنی کامل مکالمه را دانلود کنید.</p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>کد</th><th>شماره موبایل</th><th>شروع چت</th><th>آخرین پیام</th><th>تعداد پیام</th><th>دانلود</th></tr></thead>
+            <tbody id="chatRows"></tbody>
+          </table>
+        </div>
+      </div>
 
     </section>
   </main>

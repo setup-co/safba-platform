@@ -221,6 +221,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 }
 .btn.secondary { background: transparent; border: 1.5px solid rgba(0,200,224,.35); color: var(--cyan); box-shadow: none; }
 .btn.gold { background: linear-gradient(135deg, #9a7a2e, var(--gold)); }
+.btn.small { display: inline-block; padding: 7px 10px; font-size: 12px; text-decoration: none; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
 .result-box { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: rgba(0,0,0,.16); }
 .result-box.good b { color: var(--green); }
@@ -360,7 +361,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 .login-card { width: min(420px, 100%); }
 .admin-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 14px;
   padding: 8px;
