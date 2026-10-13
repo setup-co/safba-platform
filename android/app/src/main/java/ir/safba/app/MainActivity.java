@@ -18,17 +18,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private static final String BASE_URL = "https://safba.ir/?app=android&v=1.4";
+    private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final int SAFBA_NAVY = Color.rgb(7, 21, 41);
     private static final int SAFBA_GOLD = Color.rgb(245, 166, 35);
     private static final long MIN_SPLASH_DURATION_MS = 1500L;
     private WebView webView;
     private FrameLayout splashView;
+    private ValueCallback<Uri[]> filePathCallback;
     private long splashStartedAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -73,6 +77,30 @@ public class MainActivity extends Activity {
                 hideSplashWhenReady();
             }
         });
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (MainActivity.this.filePathCallback != null) {
+                    MainActivity.this.filePathCallback.onReceiveValue(null);
+                }
+                MainActivity.this.filePathCallback = filePathCallback;
+
+                Intent fileIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                fileIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                fileIntent.setType("*/*");
+                fileIntent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
+
+                Intent chooser = Intent.createChooser(fileIntent, "انتخاب تصویر یا PDF قبض");
+                try {
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST_CODE);
+                } catch (ActivityNotFoundException exception) {
+                    MainActivity.this.filePathCallback = null;
+                    filePathCallback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "برنامه‌ای برای انتخاب فایل پیدا نشد.", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+        });
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -97,6 +125,22 @@ public class MainActivity extends Activity {
         setContentView(root);
         webView.loadUrl(BASE_URL);
         handler.postDelayed(this::hideSplashWhenReady, 2500L);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_CHOOSER_REQUEST_CODE || filePathCallback == null) return;
+
+        Uri[] results = null;
+        if (resultCode == RESULT_OK && data != null) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                results = new Uri[]{uri};
+            }
+        }
+        filePathCallback.onReceiveValue(results);
+        filePathCallback = null;
     }
 
     private boolean openExternalMapIfNeeded(String url) {

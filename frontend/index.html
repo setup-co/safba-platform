@@ -1595,14 +1595,14 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
 
   <!-- Optional bill upload for reference -->
   <div style="margin-bottom:20px;">
-    <div class="sec-label">📎 بارگذاری تصویر قبض با فرمت JPG (اختیاری)</div>
+    <div class="sec-label">📎 بارگذاری قبض، تصویر یا PDF تا ۱۰ مگابایت (اختیاری)</div>
     <div class="bill-zone" id="bzone">
-      <input type="file" id="bfile" accept="image/jpeg,image/jpg" onchange="showPreview(event)" style="display:none">
+      <input type="file" id="bfile" accept="image/*,application/pdf" onchange="showPreview(event)" style="display:none">
       <span class="bz-icon">🧾</span>
-      <div class="bz-title">تصویر قبض JPG را اینجا رها کنید</div>
+      <div class="bz-title">تصویر یا PDF قبض را اینجا رها کنید</div>
       <div class="bz-sub">یا از دکمه زیر فایل را انتخاب کنید</div>
-      <button type="button" onclick="document.getElementById('bfile').click()" style="margin-top:14px;padding:10px 26px;background:linear-gradient(135deg,#007a8f,#00c8e0);border:none;border-radius:9px;color:#08111f;font-family:Vazirmatn,sans-serif;font-size:13px;font-weight:800;cursor:pointer;z-index:3;position:relative;">📂 انتخاب فایل از رایانه</button>
-      <div class="fmt-row" style="margin-top:12px;"><span class="fbadge">📷 JPG</span></div>
+      <button type="button" onclick="document.getElementById('bfile').click()" style="margin-top:14px;padding:10px 26px;background:linear-gradient(135deg,#007a8f,#00c8e0);border:none;border-radius:9px;color:#08111f;font-family:Vazirmatn,sans-serif;font-size:13px;font-weight:800;cursor:pointer;z-index:3;position:relative;">📂 انتخاب تصویر یا PDF قبض</button>
+      <div class="fmt-row" style="margin-top:12px;"><span class="fbadge">📷 تصویر</span><span class="fbadge">📄 PDF</span><span class="fbadge">حداکثر ۱۰MB</span></div>
     </div>
     <div id="prev-wrap">
       <img id="prev-img" src="" alt="قبض">
@@ -2013,9 +2013,26 @@ function toggleArticle16(isYes) {
 // Preview
 let uploadedBillDataUrl = '';
 let uploadedBillIsPdf = false;
+const MAX_BILL_FILE_SIZE = 10 * 1024 * 1024;
+const allowedBillFileExtensions = /\.(jpe?g|png|webp|heic|heif|pdf)$/i;
+
+function isAllowedBillFile(file) {
+  const type = (file.type || '').toLowerCase();
+  return type.startsWith('image/') || type === 'application/pdf' || allowedBillFileExtensions.test(file.name || '');
+}
 
 function showPreview(e){
   const f=e.target.files[0]; if(!f) return;
+  if(!isAllowedBillFile(f)){
+    alert('فقط فایل تصویر یا PDF قبض قابل بارگذاری است.');
+    e.target.value='';
+    return;
+  }
+  if(f.size > MAX_BILL_FILE_SIZE){
+    alert('حجم فایل قبض نباید بیشتر از ۱۰ مگابایت باشد.');
+    e.target.value='';
+    return;
+  }
   const isPdf=f.name.toLowerCase().endsWith('.pdf')||f.type==='application/pdf';
   uploadedBillIsPdf = isPdf;
   const r=new FileReader();
