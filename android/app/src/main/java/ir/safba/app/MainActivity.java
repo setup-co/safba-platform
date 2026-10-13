@@ -33,8 +33,8 @@ import java.io.IOException;
 public class MainActivity extends Activity {
     private static final String BASE_URL = "https://safba.ir/?app=android&v=1.4";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
-    private static final double OFFICE_LATITUDE = 35.77167;
-    private static final double OFFICE_LONGITUDE = 51.35842;
+    private static final double OFFICE_LATITUDE = 35.772351;
+    private static final double OFFICE_LONGITUDE = 51.360707;
     private static final String OFFICE_LABEL = "سافبا - مجتمع آریا";
     private static final int SAFBA_NAVY = Color.rgb(7, 21, 41);
     private static final int SAFBA_GOLD = Color.rgb(245, 166, 35);
