@@ -273,9 +273,20 @@ async function callArvanAi(question, context) {
   return data?.choices?.[0]?.message?.content || data?.result?.content || data?.content || null;
 }
 
+function cleanBotAnswer(value) {
+  return String(value || "")
+    .replace(/^بر اساس پایگاه دانش سافبا:\s*/u, "")
+    .replace(/سوال خود را بنویسید/g, "")
+    .trim();
+}
+
 function fallbackKnowledgeAnswer(chunks) {
   if (!chunks.length) return "پایگاه دانش ربات هنوز در پنل مدیریت بارگذاری نشده است.";
-  return `بر اساس پایگاه دانش سافبا:\n${chunks[0]}`;
+  for (const chunk of chunks) {
+    const answerMatch = String(chunk).match(/(?:^|\s|[-–—])پ[:：]\s*([\s\S]+)/u);
+    if (answerMatch?.[1]) return cleanBotAnswer(answerMatch[1]);
+  }
+  return cleanBotAnswer(chunks[0]);
 }
 
 async function sendText(res, status, body, headers = {}) {
@@ -425,6 +436,7 @@ async function handleApi(req, res, url) {
       if (!answer || /خارج از حیطه/.test(answer) && retrieved.chunks.length) {
         answer = fallbackKnowledgeAnswer(retrieved.chunks);
       }
+      answer = cleanBotAnswer(answer);
     }
 
     await db.query("INSERT INTO chat_messages (session_id, role, content) VALUES ($1, 'assistant', $2)", [session.id, answer]);
