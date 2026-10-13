@@ -25,6 +25,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.ValueCallback;
 import android.widget.Toast;
+import android.provider.MediaStore;
+
+import java.io.File;
+import java.io.IOException;
 
 public class MainActivity extends Activity {
     private static final String BASE_URL = "https://safba.ir/?app=android&v=1.4";
@@ -35,6 +39,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout splashView;
     private ValueCallback<Uri[]> filePathCallback;
+    private Uri cameraImageUri;
     private float pullStartY = -1f;
     private boolean pullRefreshReady = false;
     private long splashStartedAt;
@@ -94,11 +99,16 @@ public class MainActivity extends Activity {
                 fileIntent.setType("*/*");
                 fileIntent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
 
-                Intent chooser = Intent.createChooser(fileIntent, "انتخاب تصویر یا PDF قبض");
+                Intent cameraIntent = createCameraIntent();
+                Intent chooser = Intent.createChooser(fileIntent, "بارگذاری قبض");
+                if (cameraIntent != null) {
+                    chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cameraIntent});
+                }
                 try {
                     startActivityForResult(chooser, FILE_CHOOSER_REQUEST_CODE);
                 } catch (ActivityNotFoundException exception) {
                     MainActivity.this.filePathCallback = null;
+                    MainActivity.this.cameraImageUri = null;
                     filePathCallback.onReceiveValue(null);
                     Toast.makeText(MainActivity.this, "برنامه‌ای برای انتخاب فایل پیدا نشد.", Toast.LENGTH_LONG).show();
                 }
@@ -130,6 +140,24 @@ public class MainActivity extends Activity {
         setContentView(root);
         webView.loadUrl(BASE_URL);
         handler.postDelayed(this::hideSplashWhenReady, 2500L);
+    }
+
+    private Intent createCameraIntent() {
+        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (cameraIntent.resolveActivity(getPackageManager()) == null) return null;
+
+        try {
+            File cameraDir = new File(getCacheDir(), "camera");
+            if (!cameraDir.exists() && !cameraDir.mkdirs()) return null;
+            File imageFile = File.createTempFile("safba-bill-", ".jpg", cameraDir);
+            cameraImageUri = Uri.parse("content://" + getPackageName() + ".fileprovider/camera/" + imageFile.getName());
+            cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, cameraImageUri);
+            cameraIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            return cameraIntent;
+        } catch (IOException exception) {
+            cameraImageUri = null;
+            return null;
+        }
     }
 
     private void setupPullToRefresh() {
@@ -167,14 +195,16 @@ public class MainActivity extends Activity {
         if (requestCode != FILE_CHOOSER_REQUEST_CODE || filePathCallback == null) return;
 
         Uri[] results = null;
-        if (resultCode == RESULT_OK && data != null) {
-            Uri uri = data.getData();
+        if (resultCode == RESULT_OK) {
+            Uri uri = data != null ? data.getData() : null;
+            if (uri == null) uri = cameraImageUri;
             if (uri != null) {
                 results = new Uri[]{uri};
             }
         }
         filePathCallback.onReceiveValue(results);
         filePathCallback = null;
+        cameraImageUri = null;
     }
 
     private boolean openExternalMapIfNeeded(String url) {
