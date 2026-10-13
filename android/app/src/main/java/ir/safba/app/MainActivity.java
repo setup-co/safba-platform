@@ -1,7 +1,10 @@
 package ir.safba.app;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,8 +17,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private static final String BASE_URL = "https://safba.ir/?app=android&v=1.4";
@@ -52,6 +57,17 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return openExternalMapIfNeeded(request.getUrl().toString());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return openExternalMapIfNeeded(url);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 hideSplashWhenReady();
@@ -81,6 +97,36 @@ public class MainActivity extends Activity {
         setContentView(root);
         webView.loadUrl(BASE_URL);
         handler.postDelayed(this::hideSplashWhenReady, 2500L);
+    }
+
+    private boolean openExternalMapIfNeeded(String url) {
+        if (url == null) return false;
+
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        boolean isMapUrl = "geo".equalsIgnoreCase(scheme)
+                || "google.navigation".equalsIgnoreCase(scheme)
+                || (host != null && (
+                        host.equalsIgnoreCase("maps.google.com")
+                                || host.equalsIgnoreCase("www.google.com")
+                                || host.equalsIgnoreCase("google.com")
+                                || host.endsWith(".google.com")
+                ) && uri.getPath() != null && uri.getPath().contains("/maps"));
+
+        if (!isMapUrl) return false;
+
+        String query = "مجتمع آریا، بلوار فرحزادی، سعادت آباد، تهران";
+        Uri mapUri = Uri.parse("geo:0,0?q=" + Uri.encode(query));
+        Intent mapIntent = new Intent(Intent.ACTION_VIEW, mapUri);
+        Intent chooser = Intent.createChooser(mapIntent, "انتخاب نرم‌افزار نقشه");
+
+        try {
+            startActivity(chooser);
+        } catch (ActivityNotFoundException exception) {
+            Toast.makeText(this, "نرم‌افزار نقشه‌ای روی دستگاه پیدا نشد.", Toast.LENGTH_LONG).show();
+        }
+        return true;
     }
 
     private FrameLayout createSplashView() {
