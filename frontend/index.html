@@ -1136,6 +1136,10 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeMobileMenu();
     });
+    nav.addEventListener('click', (event) => {
+      if (!event.target.closest('.nav-tab')) return;
+      requestAnimationFrame(closeMobileMenu);
+    });
     updateMobileMenuLabel();
   }
 
@@ -3306,6 +3310,7 @@ window.showSection = function(name, btn) {
   origShowSection(name, btn);
   if (name === 'faq') renderFAQ();
   if (name === 'solar') calcSolar();
+  if (typeof closeMobileMenu === 'function') closeMobileMenu();
 };
 </script>
 <style>

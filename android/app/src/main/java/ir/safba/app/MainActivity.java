@@ -9,7 +9,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.Window;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -33,6 +35,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout splashView;
     private ValueCallback<Uri[]> filePathCallback;
+    private float pullStartY = -1f;
+    private boolean pullRefreshReady = false;
     private long splashStartedAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -111,6 +115,7 @@ public class MainActivity extends Activity {
         settings.setTextZoom(100);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.clearCache(true);
+        setupPullToRefresh();
 
         root.addView(webView);
         splashView = createSplashView();
@@ -125,6 +130,35 @@ public class MainActivity extends Activity {
         setContentView(root);
         webView.loadUrl(BASE_URL);
         handler.postDelayed(this::hideSplashWhenReady, 2500L);
+    }
+
+    private void setupPullToRefresh() {
+        final int threshold = ViewConfiguration.get(this).getScaledTouchSlop() * 12;
+        webView.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    pullStartY = webView.getScrollY() <= 0 ? event.getY() : -1f;
+                    pullRefreshReady = false;
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (pullStartY >= 0f && webView.getScrollY() <= 0 && event.getY() - pullStartY > threshold) {
+                        pullRefreshReady = true;
+                    }
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (pullRefreshReady && webView.getScrollY() <= 0) {
+                        Toast.makeText(this, "در حال به‌روزرسانی صفحه...", Toast.LENGTH_SHORT).show();
+                        webView.reload();
+                    }
+                    pullStartY = -1f;
+                    pullRefreshReady = false;
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
     }
 
     @Override
