@@ -3427,6 +3427,22 @@ window.showSection = function(name, btn) {
   let sessionId = sessionStorage.getItem('safba_chat_session') || '';
   let waitingForPhone = !sessionId;
 
+  function setInputModeForStep(){
+    if (waitingForPhone) {
+      input.type = 'tel';
+      input.inputMode = 'tel';
+      input.autocomplete = 'tel';
+      input.placeholder = 'شماره موبایل';
+      input.dir = 'ltr';
+    } else {
+      input.type = 'text';
+      input.inputMode = 'text';
+      input.autocomplete = 'off';
+      input.placeholder = 'سوال خود را بنویسید';
+      input.dir = 'rtl';
+    }
+  }
+
   function addMessage(role, text){
     const bubble = document.createElement('div');
     bubble.className = 'safba-chat-msg ' + role;
@@ -3448,6 +3464,7 @@ window.showSection = function(name, btn) {
     input.focus();
   });
   close.addEventListener('click', () => panel.classList.remove('open'));
+  setInputModeForStep();
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -3468,7 +3485,7 @@ window.showSection = function(name, btn) {
         sessionId = data.sessionId;
         sessionStorage.setItem('safba_chat_session', sessionId);
         waitingForPhone = false;
-        input.placeholder = 'سوال خود را بنویسید';
+        setInputModeForStep();
         addMessage('bot', data.message);
       } else {
         const response = await fetch('/api/chat/message', {
