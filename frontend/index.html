@@ -908,10 +908,17 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       transition: transform .22s ease, opacity .18s ease;
       will-change: transform, opacity;
     }
+    .nav-tabs.mobile-open,
+    .nav-tabs.mobile-closing {
+      pointer-events: auto;
+    }
     .nav-tabs.mobile-open {
       opacity: 1;
-      pointer-events: auto;
       transform: translateY(0) scaleY(1);
+    }
+    .nav-tabs.mobile-closing {
+      opacity: 0;
+      transform: translateY(-12px) scaleY(.96);
     }
     .nav-tab {
       width: 100%;
@@ -1025,7 +1032,13 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   function closeMobileMenu(){
     const nav = document.querySelector('.nav-tabs');
     const toggle = document.querySelector('.safba-mobile-menu-toggle');
-    nav?.classList.remove('mobile-open');
+    if (nav?.classList.contains('mobile-open')) {
+      nav.classList.add('mobile-closing');
+      nav.classList.remove('mobile-open');
+      window.setTimeout(() => nav.classList.remove('mobile-closing'), 240);
+    } else {
+      nav?.classList.remove('mobile-closing');
+    }
     toggle?.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('safba-menu-open');
   }
@@ -1114,6 +1127,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     toggle.innerHTML = '<span class="mobile-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="mobile-current-label"></span>';
     toggle.addEventListener('click', () => {
       syncMenuFrame();
+      nav.classList.remove('mobile-closing');
       const opened = nav.classList.toggle('mobile-open');
       toggle.setAttribute('aria-expanded', opened ? 'true' : 'false');
       document.body.classList.toggle('safba-menu-open', opened);
@@ -2561,7 +2575,7 @@ function genReport(){
             مجتمع آریا، طبقه چهارم، واحد ۴۰۷
           </div>
           <!-- دکمه نقشه -->
-          <a href="https://www.google.com/maps/search/مجتمع+آریا+بلوار+فرحزادی+سعادت+آباد+تهران"
+          <a href="https://www.google.com/maps/search/?api=1&query=35.77167,51.35842"
             target="_blank"
             style="
               display:inline-flex;align-items:center;gap:6px;
@@ -2572,7 +2586,7 @@ function genReport(){
               text-decoration:none;
               font-size:12px;color:#F5A623;
             ">
-            🗺️ مشاهده در نقشه گوگل
+            🗺️ مشاهده روی نقشه
           </a>
         </div>
       </div>

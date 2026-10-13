@@ -33,6 +33,9 @@ import java.io.IOException;
 public class MainActivity extends Activity {
     private static final String BASE_URL = "https://safba.ir/?app=android&v=1.4";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
+    private static final double OFFICE_LATITUDE = 35.77167;
+    private static final double OFFICE_LONGITUDE = 51.35842;
+    private static final String OFFICE_LABEL = "سافبا - مجتمع آریا";
     private static final int SAFBA_NAVY = Color.rgb(7, 21, 41);
     private static final int SAFBA_GOLD = Color.rgb(245, 166, 35);
     private static final long MIN_SPLASH_DURATION_MS = 1500L;
@@ -224,8 +227,8 @@ public class MainActivity extends Activity {
 
         if (!isMapUrl) return false;
 
-        String query = "مجتمع آریا، بلوار فرحزادی، سعادت آباد، تهران";
-        Uri mapUri = Uri.parse("geo:0,0?q=" + Uri.encode(query));
+        String location = OFFICE_LATITUDE + "," + OFFICE_LONGITUDE;
+        Uri mapUri = Uri.parse("geo:" + location + "?q=" + Uri.encode(location + "(" + OFFICE_LABEL + ")"));
         Intent mapIntent = new Intent(Intent.ACTION_VIEW, mapUri);
         Intent chooser = Intent.createChooser(mapIntent, "انتخاب نرم‌افزار نقشه");
 
