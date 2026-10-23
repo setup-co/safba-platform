@@ -995,6 +995,38 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   };
   const val = (id) => (document.getElementById(id)?.value || '').trim();
   const checked = (id) => Boolean(document.getElementById(id)?.checked);
+  const persianMonths = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+
+  function setupBillPeriodFields(){
+    const monthSelect = document.getElementById('period-month');
+    const yearSelect = document.getElementById('period-year');
+    if (!monthSelect || !yearSelect) return;
+
+    let currentYear = 1405;
+    let currentMonth = 1;
+    try {
+      const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'numeric' }).formatToParts(new Date());
+      currentYear = Number(normalizeDigits(parts.find((part) => part.type === 'year')?.value)) || currentYear;
+      currentMonth = Number(normalizeDigits(parts.find((part) => part.type === 'month')?.value)) || currentMonth;
+    } catch {}
+
+    yearSelect.replaceChildren();
+    for (let year = currentYear - 10; year <= currentYear + 10; year += 1) {
+      const option = document.createElement('option');
+      option.value = String(year);
+      option.textContent = year.toLocaleString('fa-IR', { useGrouping: false });
+      option.selected = year === currentYear;
+      yearSelect.appendChild(option);
+    }
+    monthSelect.value = persianMonths[Math.min(12, Math.max(1, currentMonth)) - 1];
+  }
+
+  const billPeriod = () => {
+    const year = Number(val('period-year'));
+    const displayYear = year ? year.toLocaleString('fa-IR', { useGrouping: false }) : '';
+    return `${val('period-month')} ${displayYear}`.trim();
+  };
+  window.getBillPeriod = billPeriod;
 
   window.fmt = function(n){ return Math.round(Number(n) || 0).toLocaleString('fa-IR'); };
   window.getRialVal = num;
@@ -1220,7 +1252,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
         midKwh: num('c-nor'),
         lowKwh: num('c-low'),
         demandKw: num('demand'),
-        period: val('period'),
+        period: billPeriod(),
         article16Enabled: checked('art16-yes'),
         article16Kwh: num('art16-kwh'),
         article16Rials: num('art16-rials'),
@@ -1348,7 +1380,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     const savingPercent = total > 0 ? (saving / total) * 100 : 0;
     const annualSaving = saving * 12;
     const subType = val('sub-type') || 'industrial';
-    const period = val('period');
+    const period = billPeriod();
     const subNames = { industrial:'صنعتی', commercial:'تجاری', agricultural:'کشاورزی', government:'دولتی', hospital:'درمانی', other:'عمومی' };
     const setText = (id, value) => {
       const el = document.getElementById(id);
@@ -1511,12 +1543,14 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       setupMobileMenu();
+      setupBillPeriodFields();
       bindNumberFormatting();
       applyEmployerLinks();
       applyServerSettings();
     });
   } else {
     setupMobileMenu();
+    setupBillPeriodFields();
     bindNumberFormatting();
     applyEmployerLinks();
     applyServerSettings();
@@ -1723,13 +1757,17 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       <div class="iw"><input type="text" id="demand" placeholder="۰" inputmode="decimal"><span class="utag">kW</span></div>
     </div>
     <div class="field">
-      <label>دوره قبض</label>
-      <div class="iw"><select id="period">
-        <option>فروردین ۱۴۰۵</option><option>اردیبهشت ۱۴۰۵</option><option>خرداد ۱۴۰۵</option>
-        <option>تیر ۱۴۰۵</option><option>مرداد ۱۴۰۵</option><option>شهریور ۱۴۰۵</option>
-        <option>مهر ۱۴۰۵</option><option>آبان ۱۴۰۵</option><option>آذر ۱۴۰۵</option>
-        <option>دی ۱۴۰۵</option><option>بهمن ۱۴۰۵</option><option>اسفند ۱۴۰۵</option>
+      <label for="period-month">ماه قبض</label>
+      <div class="iw"><select id="period-month">
+        <option>فروردین</option><option>اردیبهشت</option><option>خرداد</option>
+        <option>تیر</option><option>مرداد</option><option>شهریور</option>
+        <option>مهر</option><option>آبان</option><option>آذر</option>
+        <option>دی</option><option>بهمن</option><option>اسفند</option>
       </select></div>
+    </div>
+    <div class="field">
+      <label for="period-year">سال قبض</label>
+      <div class="iw"><select id="period-year"></select></div>
     </div>
   </div>
 
@@ -2163,7 +2201,7 @@ function genReport(){
   const rPk  =getNumericVal('r-pk')||4200;
   const rLo  =getNumericVal('r-lo')||4200;
   const subType=document.getElementById('sub-type').value;
-  const period=document.getElementById('period').value;
+  const period=window.getBillPeriod ? window.getBillPeriod() : '';
 
   if(!cons || !total){
     alert('لطفاً مصرف ماهانه و بهای انرژی پشتیبانی شده را وارد کنید.');

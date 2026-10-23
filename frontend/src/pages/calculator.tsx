@@ -2,6 +2,13 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ArrowRight, ArrowLeft, Upload, Calculator as CalcIcon, AlertCircle, CheckCircle } from "lucide-react";
 
+const persianMonths = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+const persianDateParts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "numeric" }).formatToParts(new Date());
+const normalizePersianDigits = (value: string) => value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+const currentPersianYear = Number(normalizePersianDigits(persianDateParts.find((part) => part.type === "year")?.value || "1405"));
+const currentPersianMonth = Number(normalizePersianDigits(persianDateParts.find((part) => part.type === "month")?.value || "1"));
+const billYears = Array.from({ length: 21 }, (_, index) => currentPersianYear - 10 + index);
+
 export default function Calculator() {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -17,7 +24,8 @@ export default function Calculator() {
     lowConsumption: "",
     currentEnergyRate: "",
     contractPower: "",
-    billPeriod: "فروردین ۱۴۰۵",
+    billMonth: persianMonths[currentPersianMonth - 1],
+    billYear: String(currentPersianYear),
     hasGreenEnergy: "no",
     greenEnergyKwh: "",
     greenEnergyCost: "",
@@ -207,16 +215,30 @@ export default function Calculator() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">دوره قبض</label>
+                    <label className="text-sm font-medium text-foreground">ماه قبض</label>
                     <select 
-                      name="billPeriod"
-                      value={formData.billPeriod}
+                      name="billMonth"
+                      value={formData.billMonth}
                       onChange={handleChange}
                       className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      data-testid="select-calc-period"
+                      data-testid="select-calc-period-month"
                     >
-                      {["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"].map(m => (
-                        <option key={m} value={`${m} ۱۴۰۵`}>{m} ۱۴۰۵</option>
+                      {persianMonths.map((month) => (
+                        <option key={month} value={month}>{month}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground">سال قبض</label>
+                    <select
+                      name="billYear"
+                      value={formData.billYear}
+                      onChange={handleChange}
+                      className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                      data-testid="select-calc-period-year"
+                    >
+                      {billYears.map((year) => (
+                        <option key={year} value={year}>{year.toLocaleString("fa-IR", { useGrouping: false })}</option>
                       ))}
                     </select>
                   </div>
@@ -446,7 +468,7 @@ export default function Calculator() {
                     </li>
                     <li className="flex justify-between">
                       <span className="text-muted-foreground">دوره:</span>
-                      <span className="font-medium">{formData.billPeriod}</span>
+                      <span className="font-medium">{formData.billMonth} {Number(formData.billYear).toLocaleString("fa-IR", { useGrouping: false })}</span>
                     </li>
                     <li className="flex justify-between">
                       <span className="text-muted-foreground">مصرف کل:</span>
