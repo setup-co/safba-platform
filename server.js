@@ -361,6 +361,10 @@ async function handleApi(req, res, url) {
       return send(res, 422, { error: "phone, consumptionKwh, currentTotalRial and effectiveRate are required" });
     }
 
+    if (!isContactRequest && !isSolarRequest && !/^\d+$/.test(String(body.phone).trim())) {
+      return send(res, 422, { error: "شماره تماس باید فقط شامل عدد باشد" });
+    }
+
     const normalized = {
       ...body,
       currentTotalRial: Number(body.currentTotalRial || 0),

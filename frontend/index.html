@@ -1183,6 +1183,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     const currentTotalRial = num('total');
     const effectiveRate = num('eff-rate');
     if (!phone) { alert('لطفاً شماره تماس را وارد کنید.'); return; }
+    if (!/^\d+$/.test(phone)) { alert('شماره تماس باید فقط شامل عدد باشد.'); return; }
     if (!consumptionKwh || !currentTotalRial || !effectiveRate) {
       alert('لطفاً اطلاعات قبض را کامل وارد کنید و سپس درخواست را ثبت کنید.');
       return;
@@ -1605,7 +1606,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       </div>
       <div class="field">
         <label>شماره تماس مشترک</label>
-        <div class="iw"><input type="text" id="sub-phone" placeholder="مثلاً 09123456789" style="padding-left:16px;direction:ltr;text-align:right;"></div>
+        <div class="iw"><input type="text" id="sub-phone" placeholder="مثلاً 09123456789" inputmode="numeric" pattern="[0-9]*" maxlength="11" autocomplete="tel" oninput="fmtPhone(this)" style="padding-left:16px;direction:ltr;text-align:right;"></div>
         <p class="hint">برای تماس کارشناسان سامانه سافبا (SAFBA) با مشترک</p>
       </div>
     </div>
@@ -2007,6 +2008,11 @@ function getNumericVal(id) {
 // شناسه قبض — فقط عدد و حداکثر ۱۳ رقم
 function fmtBillId(el) {
   el.value = normalizeNumericInput(el.value).replace(/[^0-9]/g, '').slice(0, 13);
+}
+
+// شماره تماس — تبدیل ارقام فارسی/عربی و پذیرش فقط عدد
+function fmtPhone(el) {
+  el.value = normalizeNumericInput(el.value).replace(/[^0-9]/g, '').slice(0, 11);
 }
 
 function toggleArticle16(isYes) {

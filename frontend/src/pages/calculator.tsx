@@ -30,7 +30,8 @@ export default function Calculator() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const normalizedValue = name === "phone" ? value.replace(/[^0-9]/g, "").slice(0, 11) : value;
+    setFormData((prev) => ({ ...prev, [name]: normalizedValue }));
   };
 
   const handleRadioChange = (name: string, value: string) => {
@@ -161,10 +162,14 @@ export default function Calculator() {
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">شماره تماس</label>
                     <input 
-                      type="tel" 
+                      type="text"
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={11}
+                      autoComplete="tel"
                       placeholder="۰۹..."
                       className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-left dir-ltr"
                       data-testid="input-calc-phone"
