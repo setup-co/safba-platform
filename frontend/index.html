@@ -3707,6 +3707,11 @@ window.showSection = function(name, btn) {
     panel.style.removeProperty('--safba-chat-bottom');
     panel.style.removeProperty('--safba-chat-height');
   });
+  window.closeSafbaChat = function(){
+    if (!panel.classList.contains('open')) return false;
+    close.click();
+    return true;
+  };
   window.visualViewport?.addEventListener('resize', syncChatWithViewport);
   window.visualViewport?.addEventListener('scroll', syncChatWithViewport);
   window.addEventListener('resize', syncChatWithViewport);

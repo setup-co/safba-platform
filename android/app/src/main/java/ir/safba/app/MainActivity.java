@@ -32,7 +32,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class MainActivity extends Activity {
-    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.5";
+    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.6";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final double OFFICE_LATITUDE = 35.772351;
     private static final double OFFICE_LONGITUDE = 51.360707;
@@ -319,6 +319,27 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "(function(){"
+                            + "if(typeof window.closeSafbaChat==='function') return window.closeSafbaChat();"
+                            + "var panel=document.getElementById('safbaChatPanel');"
+                            + "if(!panel||!panel.classList.contains('open')) return false;"
+                            + "var closeButton=document.getElementById('safbaChatClose');"
+                            + "if(closeButton) closeButton.click(); else panel.classList.remove('open');"
+                            + "return true;"
+                            + "})()",
+                    result -> {
+                        if ("true".equals(result)) return;
+                        continueBackNavigation();
+                    }
+            );
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private void continueBackNavigation() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
             return;
