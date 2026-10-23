@@ -968,6 +968,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     'cons','total','c-peak','c-nor','c-low','eff-rate','demand','art16-kwh','art16-rials',
     'sol-cap-req','land-l','land-w','roof-l','roof-w','shed-l','shed-w','shed-count','home-l','home-w'
   ];
+  const consumptionBreakdownIds = new Set(['c-peak', 'c-nor', 'c-low']);
   const normalizeDigits = (value) => String(value || '')
     .replace(/[۰-۹]/g, (d) => String(faDigits.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String(arDigits.indexOf(d)));
@@ -1029,7 +1030,11 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
           }
           el.setSelectionRange(caretAfter, caretAfter);
         } catch {}
-      });
+      }, true);
+
+      if (consumptionBreakdownIds.has(id)) {
+        el.addEventListener('input', () => window.autoFill?.());
+      }
     });
   }
 
@@ -1678,12 +1683,12 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     </div>
     <div class="field">
       <label>مصرف ماهانه</label>
-      <div class="iw"><input type="number" id="cons" placeholder="مثلاً ۵۰۰۰۰۰" min="0"><span class="utag">kWh</span></div>
+      <div class="iw"><input type="text" id="cons" placeholder="مثلاً ۵۰۰۰۰۰" inputmode="decimal"><span class="utag">kWh</span></div>
       <p class="hint">کیلووات‌ساعت — از قبض بخوانید</p>
     </div>
     <div class="field">
       <label>بهای انرژی پشتیبانی شده</label>
-      <div class="iw"><input type="text" id="total" placeholder="مثلاً ۸۰۰,۰۰۰,۰۰۰" inputmode="numeric" oninput="fmtRial(this)"><span class="utag">ریال</span></div>
+      <div class="iw"><input type="text" id="total" placeholder="مثلاً ۸۰۰,۰۰۰,۰۰۰" inputmode="decimal"><span class="utag">ریال</span></div>
       <p class="hint">از ردیف بهای انرژی پشتیبانی شده در قبض</p>
     </div>
   </div>
@@ -1693,19 +1698,19 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   <div class="fgrid">
     <div class="field">
       <label>مصرف ساعات اوج</label>
-      <div class="iw"><input type="number" id="c-peak" placeholder="۰" min="0" oninput="autoFill()"><span class="utag">kWh</span></div>
+      <div class="iw"><input type="text" id="c-peak" placeholder="۰" inputmode="decimal"><span class="utag">kWh</span></div>
     </div>
     <div class="field">
       <label>مصرف ساعات میانباری</label>
-      <div class="iw"><input type="number" id="c-nor" placeholder="۰" min="0" oninput="autoFill()"><span class="utag">kWh</span></div>
+      <div class="iw"><input type="text" id="c-nor" placeholder="۰" inputmode="decimal"><span class="utag">kWh</span></div>
     </div>
     <div class="field">
       <label>مصرف ساعات کم‌باری</label>
-      <div class="iw"><input type="number" id="c-low" placeholder="۰" min="0" oninput="autoFill()"><span class="utag">kWh</span></div>
+      <div class="iw"><input type="text" id="c-low" placeholder="۰" inputmode="decimal"><span class="utag">kWh</span></div>
     </div>
     <div class="field">
       <label>نرخ انرژی پشتیبانی شده</label>
-      <div class="iw"><input type="number" id="eff-rate" placeholder="۰" min="0"><span class="utag">ریال/kWh</span></div>
+      <div class="iw"><input type="text" id="eff-rate" placeholder="۰" inputmode="decimal"><span class="utag">ریال/kWh</span></div>
       <p class="hint">از ستون نرخ، ردیف بهای انرژی پشتیبانی شده در قبض</p>
     </div>
   </div>
@@ -1715,7 +1720,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   <div class="fgrid">
     <div class="field">
       <label>قدرت قراردادی</label>
-      <div class="iw"><input type="number" id="demand" placeholder="۰" min="0"><span class="utag">kW</span></div>
+      <div class="iw"><input type="text" id="demand" placeholder="۰" inputmode="decimal"><span class="utag">kW</span></div>
     </div>
     <div class="field">
       <label>دوره قبض</label>
@@ -1772,12 +1777,12 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       <div class="fgrid">
         <div class="field">
           <label>انرژی مشمول ماده ۱۶</label>
-          <div class="iw"><input type="number" id="art16-kwh" placeholder="کیلووات‌ساعت" min="0"><span class="utag">kWh</span></div>
+          <div class="iw"><input type="text" id="art16-kwh" placeholder="کیلووات‌ساعت" inputmode="decimal"><span class="utag">kWh</span></div>
           <p class="hint">میزان انرژی که مشمول مابه‌التفاوت شده</p>
         </div>
         <div class="field">
           <label>مابه‌التفاوت ماده ۱۶ تجدیدپذیر پرداختی</label>
-          <div class="iw"><input type="text" id="art16-rials" inputmode="numeric" oninput="fmtRial(this)" placeholder="مثلاً ۱۲۰,۰۰۰,۰۰۰"><span class="utag">ریال</span></div>
+          <div class="iw"><input type="text" id="art16-rials" inputmode="decimal" placeholder="مثلاً ۱۲۰,۰۰۰,۰۰۰"><span class="utag">ریال</span></div>
           <p class="hint">مبلغ مابه‌التفاوت ماده ۱۶ تجدیدپذیر در قبض</p>
         </div>
       </div>
@@ -2822,7 +2827,7 @@ function genReport(){
     </div>
     <div class="field">
       <label>ظرفیت تقریبی مورد نظر (اختیاری)</label>
-      <div class="iw"><input type="number" id="sol-cap-req" placeholder="مثلاً ۵۰۰" min="0"><span class="utag">kWp</span></div>
+      <div class="iw"><input type="text" id="sol-cap-req" placeholder="مثلاً ۵۰۰" inputmode="decimal"><span class="utag">kWp</span></div>
       <p class="hint">اگر ظرفیت مشخصی دارید وارد کنید</p>
     </div>
   </div>
@@ -2843,11 +2848,11 @@ function genReport(){
       <div class="fgrid">
         <div class="field">
           <label>طول زمین</label>
-          <div class="iw"><input type="number" id="land-l" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="land-l" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
         <div class="field">
           <label>عرض زمین</label>
-          <div class="iw"><input type="number" id="land-w" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="land-w" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
       </div>
       <div id="land-area-result" style="font-size:12px;color:#F5A623;margin-top:4px;"></div>
@@ -2866,11 +2871,11 @@ function genReport(){
       <div class="fgrid">
         <div class="field">
           <label>طول پشت‌بام</label>
-          <div class="iw"><input type="number" id="roof-l" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="roof-l" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
         <div class="field">
           <label>عرض پشت‌بام</label>
-          <div class="iw"><input type="number" id="roof-w" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="roof-w" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
       </div>
       <div class="field" style="margin-top:8px;">
@@ -2903,15 +2908,15 @@ function genReport(){
       <div class="fgrid">
         <div class="field">
           <label>طول سوله</label>
-          <div class="iw"><input type="number" id="shed-l" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="shed-l" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
         <div class="field">
           <label>عرض سوله</label>
-          <div class="iw"><input type="number" id="shed-w" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="shed-w" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
         <div class="field">
           <label>تعداد سوله</label>
-          <div class="iw"><input type="number" id="shed-count" placeholder="مثلاً ۲" min="1" value="1"><span class="utag">عدد</span></div>
+          <div class="iw"><input type="text" id="shed-count" placeholder="مثلاً ۲" inputmode="numeric" value="1"><span class="utag">عدد</span></div>
         </div>
         <div class="field">
           <label>جنس سقف</label>
@@ -2951,11 +2956,11 @@ function genReport(){
       <div class="fgrid">
         <div class="field">
           <label>طول پشت‌بام</label>
-          <div class="iw"><input type="number" id="home-l" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="home-l" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
         <div class="field">
           <label>عرض پشت‌بام</label>
-          <div class="iw"><input type="number" id="home-w" placeholder="متر" min="0"><span class="utag">متر</span></div>
+          <div class="iw"><input type="text" id="home-w" placeholder="متر" inputmode="decimal"><span class="utag">متر</span></div>
         </div>
       </div>
       <div id="home-area-result" style="font-size:12px;color:#F5A623;margin-top:4px;margin-bottom:16px;"></div>
