@@ -3496,7 +3496,7 @@ window.showSection = function(name, btn) {
   .safba-chat-panel {
     position: fixed;
     right: 18px;
-    bottom: 76px;
+    bottom: var(--safba-chat-bottom, 76px);
     z-index: 80;
     width: min(360px, calc(100vw - 28px));
     height: min(540px, calc(100vh - 118px));
@@ -3585,7 +3585,13 @@ window.showSection = function(name, btn) {
   }
   @media (max-width: 760px) {
     .safba-chat-launcher { right: 12px; bottom: 12px; padding: 10px 14px; }
-    .safba-chat-panel { right: 10px; bottom: 66px; width: calc(100vw - 20px); height: min(520px, calc(100vh - 92px)); }
+    .safba-chat-panel {
+      right: 10px;
+      bottom: var(--safba-chat-bottom, 66px);
+      width: calc(100vw - 20px);
+      height: min(520px, var(--safba-chat-height, calc(100dvh - 92px)));
+      max-height: calc(100dvh - 20px);
+    }
   }
 </style>
 <button class="safba-chat-launcher" id="safbaChatLauncher" type="button">💬 چت آنلاین</button>
@@ -3610,6 +3616,37 @@ window.showSection = function(name, btn) {
   const input = document.getElementById('safbaChatInput');
   let sessionId = sessionStorage.getItem('safba_chat_session') || '';
   let waitingForPhone = !sessionId;
+  let isBusy = false;
+  let chatViewportBaseline = 0;
+
+  function scrollMessagesToEnd(){
+    requestAnimationFrame(() => {
+      messages.scrollTop = messages.scrollHeight;
+    });
+  }
+
+  function syncChatWithViewport(){
+    if (!panel.classList.contains('open')) return;
+    const viewport = window.visualViewport;
+    const viewportHeight = viewport?.height || window.innerHeight;
+    const viewportTop = viewport?.offsetTop || 0;
+    const keyboardInset = Math.max(0, window.innerHeight - viewportHeight - viewportTop);
+
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      if (!chatViewportBaseline || document.activeElement !== input) {
+        chatViewportBaseline = Math.max(chatViewportBaseline, viewportHeight);
+      }
+      const keyboardOpen = keyboardInset > 80 || chatViewportBaseline - viewportHeight > 120;
+      const bottom = keyboardOpen ? keyboardInset + 10 : 66;
+      const availableHeight = viewportHeight - (keyboardOpen ? 20 : 92);
+      panel.style.setProperty('--safba-chat-bottom', `${bottom}px`);
+      panel.style.setProperty('--safba-chat-height', `${Math.max(220, Math.min(520, availableHeight))}px`);
+    } else {
+      panel.style.removeProperty('--safba-chat-bottom');
+      panel.style.removeProperty('--safba-chat-height');
+    }
+    scrollMessagesToEnd();
+  }
 
   function setInputModeForStep(){
     if (waitingForPhone) {
@@ -3632,11 +3669,13 @@ window.showSection = function(name, btn) {
     bubble.className = 'safba-chat-msg ' + role;
     bubble.textContent = text;
     messages.appendChild(bubble);
-    messages.scrollTop = messages.scrollHeight;
+    scrollMessagesToEnd();
+    setTimeout(scrollMessagesToEnd, 120);
   }
 
   function setBusy(isBusy){
-    input.disabled = isBusy;
+    window.isSafbaChatBusy = isBusy;
+    input.setAttribute('aria-busy', String(isBusy));
     form.querySelector('button').disabled = isBusy;
   }
 
@@ -3645,17 +3684,32 @@ window.showSection = function(name, btn) {
     if (!messages.children.length) {
       addMessage('bot', sessionId ? 'سلام، سوال خود را درباره خدمات سافبا بپرسید.' : 'سلام، به چت آنلاین سافبا خوش آمدید. لطفاً شماره موبایل خود را وارد کنید.');
     }
+    syncChatWithViewport();
     input.focus();
   });
-  close.addEventListener('click', () => panel.classList.remove('open'));
+  close.addEventListener('click', () => {
+    panel.classList.remove('open');
+    chatViewportBaseline = 0;
+    panel.style.removeProperty('--safba-chat-bottom');
+    panel.style.removeProperty('--safba-chat-height');
+  });
+  window.visualViewport?.addEventListener('resize', syncChatWithViewport);
+  window.visualViewport?.addEventListener('scroll', syncChatWithViewport);
+  window.addEventListener('resize', syncChatWithViewport);
+  input.addEventListener('focus', () => {
+    setTimeout(syncChatWithViewport, 80);
+    setTimeout(syncChatWithViewport, 260);
+  });
   setInputModeForStep();
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (isBusy) return;
     const text = input.value.trim();
     if (!text) return;
     addMessage('user', text);
     input.value = '';
+    isBusy = true;
     setBusy(true);
     try {
       if (waitingForPhone) {
@@ -3684,8 +3738,11 @@ window.showSection = function(name, btn) {
     } catch (error) {
       addMessage('bot', error.message || 'خطا در ارتباط با ربات.');
     } finally {
+      isBusy = false;
       setBusy(false);
       input.focus();
+      syncChatWithViewport();
+      setTimeout(syncChatWithViewport, 180);
     }
   });
 })();
