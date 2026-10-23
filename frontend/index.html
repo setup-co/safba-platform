@@ -1008,13 +1008,26 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       el.inputMode = 'decimal';
       if (el.value) setDisplayNumber(id, num(id) || cleanNumber(el.value));
       el.addEventListener('input', () => {
-        const oldLength = el.value.length;
-        const clean = cleanNumber(el.value);
+        const typedValue = el.value;
+        const caretBefore = el.selectionStart ?? typedValue.length;
+        const significantBeforeCaret = cleanNumber(typedValue.slice(0, caretBefore)).length;
+        const clean = cleanNumber(typedValue);
         el.dataset.raw = clean;
-        el.value = formatNumber(clean);
+        const formatted = formatNumber(clean);
+        el.value = formatted;
         try {
-          const delta = el.value.length - oldLength;
-          el.setSelectionRange(Math.max(0, el.selectionStart + delta), Math.max(0, el.selectionStart + delta));
+          if (!clean) {
+            el.setSelectionRange(0, 0);
+            return;
+          }
+
+          let caretAfter = 0;
+          let significantSeen = 0;
+          while (caretAfter < formatted.length && significantSeen < significantBeforeCaret) {
+            if (/[0-9۰-۹٠-٩.]/.test(formatted[caretAfter])) significantSeen += 1;
+            caretAfter += 1;
+          }
+          el.setSelectionRange(caretAfter, caretAfter);
         } catch {}
       });
     });
