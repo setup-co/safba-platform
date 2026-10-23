@@ -2109,7 +2109,7 @@ window.showSafbaDialog = function(message, title = 'پیام سافبا') {
 
     <div class="cta-btns">
       <button class="btn-cp" onclick="submitCalculatorLead()">📋 درخواست مشاوره رایگان</button>
-      <button class="btn-cs" onclick="window.print()">🖨 چاپ / ذخیره گزارش</button>
+      <button class="btn-cs" onclick="printSafbaReport()">🖨 چاپ / ذخیره گزارش</button>
     </div>
   </div>
 
@@ -2167,6 +2167,14 @@ function fmtBillId(el) {
 // شماره تماس — تبدیل ارقام فارسی/عربی و پذیرش فقط عدد
 function fmtPhone(el) {
   el.value = normalizeNumericInput(el.value).replace(/[^0-9]/g, '').slice(0, 11);
+}
+
+function printSafbaReport() {
+  if (window.SafbaAndroid && typeof window.SafbaAndroid.printReport === 'function') {
+    window.SafbaAndroid.printReport();
+    return;
+  }
+  window.print();
 }
 
 function toggleArticle16(isYes) {

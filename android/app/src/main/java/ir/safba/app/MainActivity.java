@@ -2,12 +2,16 @@ package ir.safba.app;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -20,6 +24,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -32,7 +37,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class MainActivity extends Activity {
-    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.6";
+    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.7";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final double OFFICE_LATITUDE = 35.772351;
     private static final double OFFICE_LONGITUDE = 51.360707;
@@ -129,6 +134,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(false);
         settings.setTextZoom(100);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webView.addJavascriptInterface(new SafbaAndroidBridge(), "SafbaAndroid");
         webView.clearCache(true);
         setupPullToRefresh();
 
@@ -240,6 +246,30 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "نرم‌افزار نقشه‌ای روی دستگاه پیدا نشد.", Toast.LENGTH_LONG).show();
         }
         return true;
+    }
+
+    private final class SafbaAndroidBridge {
+        @JavascriptInterface
+        public void printReport() {
+            runOnUiThread(MainActivity.this::startPrintJob);
+        }
+    }
+
+    private void startPrintJob() {
+        if (webView == null) return;
+
+        PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+        if (printManager == null) {
+            Toast.makeText(this, "سرویس چاپ در دستگاه در دسترس نیست.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        PrintDocumentAdapter printAdapter = webView.createPrintDocumentAdapter("گزارش صرفه‌جویی سافبا");
+        PrintAttributes attributes = new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                .build();
+        printManager.print("گزارش صرفه‌جویی سافبا", printAdapter, attributes);
     }
 
     private FrameLayout createSplashView() {
