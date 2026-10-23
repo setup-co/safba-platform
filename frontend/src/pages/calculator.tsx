@@ -264,23 +264,27 @@ export default function Calculator() {
                 <h2 className="text-xl font-bold mb-6 pb-2 border-b border-border/50 text-foreground">اطلاعات مصرف</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">کل مصرف ماهانه (kWh)</label>
+                    <label className="text-sm font-medium text-foreground">کل مصرف ماهانه (kWh) <span className="text-destructive" aria-hidden="true">*</span></label>
                     <input 
                       type="number" 
                       name="monthlyConsumption"
                       value={formData.monthlyConsumption}
                       onChange={handleChange}
+                      required
+                      aria-required="true"
                       className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-left dir-ltr"
                       data-testid="input-calc-total-kwh"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-foreground">بهای انرژی در قبض (ریال)</label>
+                    <label className="text-sm font-medium text-foreground">بهای انرژی در قبض (ریال) <span className="text-destructive" aria-hidden="true">*</span></label>
                     <input 
                       type="number" 
                       name="currentEnergyCost"
                       value={formData.currentEnergyCost}
                       onChange={handleChange}
+                      required
+                      aria-required="true"
                       className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-left dir-ltr"
                       data-testid="input-calc-total-cost"
                     />

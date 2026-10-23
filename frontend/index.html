@@ -276,6 +276,7 @@ h1{font-size:clamp(22px,5vw,36px);font-weight:900;background:linear-gradient(135
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
 .field{display:flex;flex-direction:column;gap:7px;}
 label{font-size:12px;color:var(--gray);font-weight:600;}
+.required-mark{color:var(--red);font-size:14px;font-weight:900;margin-inline-start:4px;line-height:1;}
 .iw{position:relative;}
 input[type=number],select{width:100%;background:rgba(6,14,28,.8);border:1.5px solid rgba(0,200,224,.18);border-radius:10px;padding:12px 16px 12px 72px;color:var(--white);font-family:'Vazirmatn',sans-serif;font-size:14px;font-weight:600;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;}
 select{padding-left:16px;}
@@ -1716,13 +1717,13 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       </select></div>
     </div>
     <div class="field">
-      <label>مصرف ماهانه</label>
-      <div class="iw"><input type="text" id="cons" placeholder="مثلاً ۵۰۰۰۰۰" inputmode="decimal"><span class="utag">kWh</span></div>
+      <label for="cons">مصرف ماهانه <span class="required-mark" title="الزامی" aria-hidden="true">*</span></label>
+      <div class="iw"><input type="text" id="cons" placeholder="مثلاً ۵۰۰۰۰۰" inputmode="decimal" required aria-required="true"><span class="utag">kWh</span></div>
       <p class="hint">کیلووات‌ساعت — از قبض بخوانید</p>
     </div>
     <div class="field">
-      <label>بهای انرژی پشتیبانی شده</label>
-      <div class="iw"><input type="text" id="total" placeholder="مثلاً ۸۰۰,۰۰۰,۰۰۰" inputmode="decimal"><span class="utag">ریال</span></div>
+      <label for="total">بهای انرژی پشتیبانی شده <span class="required-mark" title="الزامی" aria-hidden="true">*</span></label>
+      <div class="iw"><input type="text" id="total" placeholder="مثلاً ۸۰۰,۰۰۰,۰۰۰" inputmode="decimal" required aria-required="true"><span class="utag">ریال</span></div>
       <p class="hint">از ردیف بهای انرژی پشتیبانی شده در قبض</p>
     </div>
   </div>
