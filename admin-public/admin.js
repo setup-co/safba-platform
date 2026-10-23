@@ -7,6 +7,9 @@ const chatRows = document.querySelector("#chatRows");
 const licensePreview = document.querySelector("#licensePreview");
 const knowledgeFile = document.querySelector("#knowledgeFile");
 const knowledgeFileHint = document.querySelector("#knowledgeFileHint");
+const regulationsForm = document.querySelector("#regulationsForm");
+const regulationsAdminList = document.querySelector("#regulationsAdminList");
+const regulationSubmit = document.querySelector("#regulationSubmit");
 const adminTabs = Array.from(document.querySelectorAll(".admin-tab"));
 const adminPanels = Array.from(document.querySelectorAll(".admin-panel"));
 let licenseImageDataUrl = "";
@@ -128,6 +131,70 @@ async function loadChats() {
   `).join("") : `<tr><td colspan="6">هنوز چتی ثبت نشده است.</td></tr>`;
 }
 
+function formatFileSize(value) {
+  const bytes = Number(value || 0);
+  if (bytes < 1024) return `${fa.format(bytes)} بایت`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString("fa-IR", { maximumFractionDigits: 1 })} کیلوبایت`;
+  return `${(bytes / (1024 * 1024)).toLocaleString("fa-IR", { maximumFractionDigits: 1 })} مگابایت`;
+}
+
+function createAdminRegulation(item) {
+  const article = document.createElement("article");
+  article.className = "admin-regulation-item";
+
+  const head = document.createElement("div");
+  head.className = "admin-regulation-head";
+  const title = document.createElement("h4");
+  title.textContent = item.title;
+  const date = document.createElement("span");
+  date.className = "admin-regulation-meta";
+  date.textContent = new Date(item.createdAt).toLocaleString("fa-IR", { dateStyle: "long", timeStyle: "short" });
+  head.append(title, date);
+
+  const description = document.createElement("p");
+  description.textContent = item.description;
+  const fileMeta = document.createElement("div");
+  fileMeta.className = "admin-regulation-meta";
+  fileMeta.textContent = `${item.originalName} - ${formatFileSize(item.fileSize)}`;
+
+  const actions = document.createElement("div");
+  actions.className = "admin-regulation-actions";
+  const download = document.createElement("a");
+  download.className = "btn secondary small";
+  download.href = item.downloadUrl;
+  download.textContent = "دانلود فایل";
+  download.setAttribute("download", item.originalName);
+  const remove = document.createElement("button");
+  remove.className = "btn danger small";
+  remove.type = "button";
+  remove.dataset.deleteRegulation = item.id;
+  remove.textContent = "حذف";
+  actions.append(download, remove);
+
+  article.append(head, description, fileMeta, actions);
+  return article;
+}
+
+async function loadRegulations() {
+  regulationsAdminList.innerHTML = '<div class="admin-regulations-empty">در حال دریافت فایل‌ها...</div>';
+  const items = await json("/api/admin/regulations");
+  regulationsAdminList.replaceChildren();
+  if (!items.length) {
+    regulationsAdminList.innerHTML = '<div class="admin-regulations-empty">هنوز فایلی منتشر نشده است.</div>';
+    return;
+  }
+  items.forEach((item) => regulationsAdminList.appendChild(createAdminRegulation(item)));
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("خواندن فایل ممکن نشد."));
+    reader.readAsDataURL(file);
+  });
+}
+
 async function showDashboard() {
   await loadSettings();
   await loadRows();
@@ -140,7 +207,12 @@ async function showDashboard() {
 adminTabs.forEach((tab) => {
   tab.addEventListener("click", async () => {
     showPanel(tab.dataset.panel);
-    if (tab.dataset.panel === "chatPanel") await loadChats();
+    try {
+      if (tab.dataset.panel === "chatPanel") await loadChats();
+      if (tab.dataset.panel === "regulationsPanel") await loadRegulations();
+    } catch (error) {
+      showSafbaDialog(error.message);
+    }
   });
 });
 
@@ -208,6 +280,75 @@ settingsForm.elements.licenseImage.addEventListener("change", () => {
     settingsForm.elements.licenseImageDelete.checked = false;
   };
   reader.readAsDataURL(file);
+});
+
+regulationsForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(regulationsForm);
+  const file = formData.get("file");
+  const allowedExtensions = /\.(pdf|doc|docx|xls|xlsx|jpe?g|png|zip)$/i;
+  if (!(file instanceof File) || !file.size) {
+    showSafbaDialog("فایل مربوط به سند را انتخاب کنید.");
+    return;
+  }
+  if (!allowedExtensions.test(file.name)) {
+    showSafbaDialog("فرمت این فایل مجاز نیست.");
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    showSafbaDialog("حجم فایل نباید بیشتر از ۲۰ مگابایت باشد.");
+    return;
+  }
+
+  regulationSubmit.disabled = true;
+  regulationSubmit.textContent = "در حال بارگذاری...";
+  try {
+    const fileDataUrl = await readFileAsDataUrl(file);
+    await json("/api/admin/regulations", {
+      method: "POST",
+      body: JSON.stringify({
+        title: String(formData.get("title") || "").trim(),
+        description: String(formData.get("description") || "").trim(),
+        fileName: file.name,
+        fileDataUrl,
+      }),
+    });
+    regulationsForm.reset();
+    await loadRegulations();
+    showSafbaDialog("فایل قوانین و مقررات با موفقیت منتشر شد.");
+  } catch (error) {
+    showSafbaDialog(error.message);
+  } finally {
+    regulationSubmit.disabled = false;
+    regulationSubmit.textContent = "بارگذاری و انتشار";
+  }
+});
+
+regulationsAdminList.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-delete-regulation]");
+  if (!button) return;
+  if (button.dataset.confirming !== "true") {
+    button.dataset.confirming = "true";
+    button.classList.add("confirming");
+    button.textContent = "تأیید حذف";
+    window.setTimeout(() => {
+      if (!button.isConnected) return;
+      button.dataset.confirming = "false";
+      button.classList.remove("confirming");
+      button.textContent = "حذف";
+    }, 4000);
+    return;
+  }
+
+  button.disabled = true;
+  try {
+    await json(`/api/admin/regulations/${button.dataset.deleteRegulation}`, { method: "DELETE" });
+    await loadRegulations();
+    showSafbaDialog("فایل با موفقیت حذف شد.");
+  } catch (error) {
+    button.disabled = false;
+    showSafbaDialog(error.message);
+  }
 });
 
 document.querySelector("#logout").addEventListener("click", async () => {

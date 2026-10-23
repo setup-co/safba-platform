@@ -27,6 +27,7 @@
         <button class="admin-tab" type="button" data-panel="valuesPanel">ضرایب و مقادیر</button>
         <button class="admin-tab" type="button" data-panel="ragPanel">رگ سوالات و جواب‌ها</button>
         <button class="admin-tab" type="button" data-panel="licensePanel">مجوز و اعتبار</button>
+        <button class="admin-tab" type="button" data-panel="regulationsPanel">قوانین و مقررات</button>
         <button class="admin-tab" type="button" data-panel="chatPanel">تاریخچه چت‌های آنلاین</button>
       </nav>
 
@@ -86,6 +87,33 @@
           <div class="actions"><button class="btn gold" type="submit">ذخیره مجوز</button><button class="btn secondary" type="button" data-switch-panel="valuesPanel">بازگشت به ضرایب</button></div>
         </div>
       </form>
+
+      <div class="card admin-panel" id="regulationsPanel">
+        <h2 class="section-title">قوانین و مقررات</h2>
+        <p class="hint">نام و توضیحات سند را وارد کرده و فایل مربوطه را برای نمایش در سایت بارگذاری کنید.</p>
+        <form id="regulationsForm" class="regulations-admin-form">
+          <div class="grid">
+            <div class="field full">
+              <label for="regulationTitle">نام سند</label>
+              <input id="regulationTitle" name="title" maxlength="200" required>
+            </div>
+            <div class="field full">
+              <label for="regulationDescription">توضیحات</label>
+              <textarea id="regulationDescription" name="description" maxlength="4000" required></textarea>
+            </div>
+            <div class="field full">
+              <label for="regulationFile">فایل مربوطه</label>
+              <input id="regulationFile" name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip" required>
+              <p class="hint">فرمت‌های PDF، Word، Excel، تصویر و ZIP تا حداکثر ۲۰ مگابایت پذیرفته می‌شوند.</p>
+            </div>
+          </div>
+          <div class="actions"><button class="btn gold" id="regulationSubmit" type="submit">بارگذاری و انتشار</button></div>
+        </form>
+        <div class="admin-regulations-heading">
+          <h3>فایل‌های منتشرشده</h3>
+        </div>
+        <div class="admin-regulations-list" id="regulationsAdminList"></div>
+      </div>
 
       <div class="card admin-panel" id="chatPanel">
         <h2 class="section-title">تاریخچه چت‌های آنلاین</h2>

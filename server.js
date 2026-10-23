@@ -83,6 +83,17 @@ await db.query(`
     content TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+
+  CREATE TABLE IF NOT EXISTS regulations (
+    id BIGSERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    original_name TEXT NOT NULL,
+    stored_name TEXT UNIQUE NOT NULL,
+    mime_type TEXT NOT NULL,
+    file_size BIGINT NOT NULL CHECK (file_size > 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 `);
 
 async function ensureColumn(table, column, definition) {
@@ -333,9 +344,92 @@ async function clearUploadedImage(publicPath) {
   await rm(fullPath, { force: true });
 }
 
+const REGULATION_MAX_FILE_SIZE = 20 * 1024 * 1024;
+const regulationFileTypes = new Map([
+  [".pdf", "application/pdf"],
+  [".doc", "application/msword"],
+  [".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  [".xls", "application/vnd.ms-excel"],
+  [".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  [".jpg", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
+  [".png", "image/png"],
+  [".zip", "application/zip"],
+]);
+
+function publicRegulation(row) {
+  return {
+    id: Number(row.id),
+    title: row.title,
+    description: row.description,
+    originalName: row.original_name,
+    mimeType: row.mime_type,
+    fileSize: Number(row.file_size),
+    createdAt: row.created_at,
+    downloadUrl: `/api/regulations/${row.id}/download`,
+  };
+}
+
+async function saveRegulationFile(dataUrl, originalName) {
+  const safeOriginalName = path.basename(String(originalName || "").trim()).replace(/[\r\n]/g, "");
+  const extension = path.extname(safeOriginalName).toLowerCase();
+  const mimeType = regulationFileTypes.get(extension);
+  if (!safeOriginalName || !mimeType) {
+    throw Object.assign(new Error("فرمت فایل مجاز نیست"), { status: 422 });
+  }
+
+  const match = String(dataUrl || "").match(/^data:[^;,]+;base64,([A-Za-z0-9+/=\r\n]+)$/);
+  if (!match) throw Object.assign(new Error("محتوای فایل معتبر نیست"), { status: 422 });
+
+  const buffer = Buffer.from(match[1], "base64");
+  if (!buffer.length) throw Object.assign(new Error("فایل خالی است"), { status: 422 });
+  if (buffer.length > REGULATION_MAX_FILE_SIZE) {
+    throw Object.assign(new Error("حجم فایل نباید بیشتر از ۲۰ مگابایت باشد"), { status: 413 });
+  }
+
+  const storedName = `regulation-${Date.now()}-${crypto.randomBytes(12).toString("hex")}${extension}`;
+  await writeFile(path.join(UPLOAD_DIR, storedName), buffer, { flag: "wx" });
+  return { originalName: safeOriginalName, storedName, mimeType, fileSize: buffer.length };
+}
+
+async function clearRegulationFile(storedName) {
+  const fileName = path.basename(String(storedName || ""));
+  if (!fileName.startsWith("regulation-")) return;
+  const fullPath = path.resolve(UPLOAD_DIR, fileName);
+  if (!fullPath.startsWith(`${path.resolve(UPLOAD_DIR)}${path.sep}`)) return;
+  await rm(fullPath, { force: true });
+}
+
+function contentDisposition(originalName, id) {
+  const extension = path.extname(originalName).toLowerCase();
+  const fallback = `safba-regulation-${id}${regulationFileTypes.has(extension) ? extension : ""}`;
+  const encoded = encodeURIComponent(originalName).replace(/['()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
+
 async function handleApi(req, res, url) {
   if (req.method === "GET" && url.pathname === "/api/settings") {
     return send(res, 200, await publicSettings());
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/regulations") {
+    const rows = (await db.query("SELECT id, title, description, original_name, mime_type, file_size, created_at FROM regulations ORDER BY created_at DESC, id DESC")).rows;
+    return send(res, 200, rows.map(publicRegulation));
+  }
+
+  if (req.method === "GET" && /^\/api\/regulations\/\d+\/download$/.test(url.pathname)) {
+    const id = Number(url.pathname.match(/\/regulations\/(\d+)\/download$/)?.[1]);
+    const row = (await db.query("SELECT id, original_name, stored_name, mime_type FROM regulations WHERE id = $1", [id])).rows[0];
+    if (!row) return send(res, 404, { error: "فایل مورد نظر پیدا نشد" });
+    const fullPath = path.resolve(UPLOAD_DIR, path.basename(row.stored_name));
+    if (!fullPath.startsWith(`${path.resolve(UPLOAD_DIR)}${path.sep}`) || !existsSync(fullPath)) {
+      return send(res, 404, { error: "فایل مورد نظر پیدا نشد" });
+    }
+    return serveFile(res, fullPath, {
+      "Content-Type": row.mime_type,
+      "Content-Disposition": contentDisposition(row.original_name, row.id),
+      "Cache-Control": "private, no-store",
+    });
   }
 
   if (req.method === "POST" && url.pathname === "/api/calculate") {
@@ -470,6 +564,44 @@ async function handleApi(req, res, url) {
     if (req.method === "GET" && url.pathname === "/api/admin/consultations") {
       const rows = (await db.query("SELECT *, calculation_json::text AS calculation_json FROM consultations ORDER BY created_at DESC")).rows;
       return send(res, 200, rows.map((row) => ({ ...row, calculation: JSON.parse(row.calculation_json) })));
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/admin/regulations") {
+      const rows = (await db.query("SELECT id, title, description, original_name, mime_type, file_size, created_at FROM regulations ORDER BY created_at DESC, id DESC")).rows;
+      return send(res, 200, rows.map(publicRegulation));
+    }
+
+    if (req.method === "POST" && url.pathname === "/api/admin/regulations") {
+      const body = await readJson(req, 32_000_000);
+      const title = String(body.title || "").trim();
+      const description = String(body.description || "").trim();
+      if (!title || !description || !body.fileName || !body.fileDataUrl) {
+        return send(res, 422, { error: "نام، توضیحات و فایل الزامی هستند" });
+      }
+      if (title.length > 200 || description.length > 4000) {
+        return send(res, 422, { error: "نام یا توضیحات طولانی‌تر از حد مجاز است" });
+      }
+
+      const file = await saveRegulationFile(body.fileDataUrl, body.fileName);
+      try {
+        const row = (await db.query(`
+          INSERT INTO regulations (title, description, original_name, stored_name, mime_type, file_size)
+          VALUES ($1, $2, $3, $4, $5, $6)
+          RETURNING id, title, description, original_name, mime_type, file_size, created_at
+        `, [title, description, file.originalName, file.storedName, file.mimeType, file.fileSize])).rows[0];
+        return send(res, 201, publicRegulation(row));
+      } catch (error) {
+        await clearRegulationFile(file.storedName);
+        throw error;
+      }
+    }
+
+    if (req.method === "DELETE" && /^\/api\/admin\/regulations\/\d+$/.test(url.pathname)) {
+      const id = Number(url.pathname.split("/").pop());
+      const row = (await db.query("DELETE FROM regulations WHERE id = $1 RETURNING stored_name", [id])).rows[0];
+      if (!row) return send(res, 404, { error: "رکورد مورد نظر پیدا نشد" });
+      await clearRegulationFile(row.stored_name);
+      return send(res, 200, { ok: true });
     }
 
     if (req.method === "GET" && url.pathname === "/api/admin/chat-sessions") {

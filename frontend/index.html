@@ -975,6 +975,61 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     .safba-mobile-menu-spacer { display: none; }
   }
 
+  .regulations-container { max-width: 920px; }
+  .regulations-list { display: grid; gap: 12px; }
+  .regulation-item {
+    display: grid;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid rgba(168, 196, 224, .22);
+    border-right: 4px solid #f5a623;
+    border-radius: 8px;
+    background: rgba(13, 33, 64, .72);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .13);
+  }
+  .regulation-head,
+  .regulation-file-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .regulation-title { margin: 0; color: #f5a623; font-size: 16px; line-height: 1.8; }
+  .regulation-date { color: rgba(220, 234, 250, .7); font-size: 11px; white-space: nowrap; }
+  .regulation-description { margin: 0; color: rgba(238, 243, 255, .88); font-size: 13px; line-height: 2; white-space: pre-line; }
+  .regulation-file-row {
+    padding-top: 11px;
+    border-top: 1px solid rgba(168, 196, 224, .14);
+  }
+  .regulation-file-info { min-width: 0; color: rgba(220, 234, 250, .76); font-size: 11px; }
+  .regulation-file-name { display: block; overflow: hidden; color: #eef3ff; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .regulation-download {
+    flex: 0 0 auto;
+    padding: 8px 15px;
+    border: 1px solid #f5a623;
+    border-radius: 8px;
+    background: #f5a623;
+    color: #0f2548;
+    font-size: 12px;
+    font-weight: 900;
+    text-decoration: none;
+  }
+  .regulation-download:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .regulations-state {
+    padding: 20px;
+    border: 1px dashed rgba(168, 196, 224, .3);
+    border-radius: 8px;
+    color: rgba(220, 234, 250, .75);
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    .regulation-item { padding: 14px; }
+    .regulation-head,
+    .regulation-file-row { align-items: stretch; flex-direction: column; }
+    .regulation-date { white-space: normal; }
+    .regulation-download { text-align: center; }
+  }
+
   .safba-dialog-backdrop {
     position: fixed;
     inset: 0;
@@ -1701,6 +1756,10 @@ window.showSafbaDialog = function(message, title = 'پیام سافبا') {
   <button class="nav-tab" onclick="showSection('solar', this)">
     <span class="tab-icon">☀️</span>
     <span>نیروگاه خورشیدی<span class="tab-sub">درخواست احداث نیروگاه</span></span>
+  </button>
+  <button class="nav-tab" onclick="showSection('regulations', this)">
+    <span class="tab-icon">📚</span>
+    <span>قوانین و مقررات<span class="tab-sub">اسناد و بخشنامه‌ها</span></span>
   </button>
   <button class="nav-tab" onclick="showSection('contact', this)">
     <span class="tab-icon">📞</span>
@@ -3203,6 +3262,19 @@ function genReport(){
 </div>
 </section>
 
+<!-- قوانین و مقررات -->
+<section class="section" id="sec-regulations">
+  <div class="container regulations-container">
+    <div class="page-title">
+      <span class="eyebrow">مرجع اسناد</span>
+      <h2>قوانین و مقررات</h2>
+      <p>فایل‌های قوانین، آیین‌نامه‌ها و بخشنامه‌های منتشرشده را از این بخش دریافت کنید.</p>
+    </div>
+    <div class="regulations-state" id="regulations-status">در حال دریافت فایل‌ها...</div>
+    <div class="regulations-list" id="regulations-list" aria-live="polite"></div>
+  </div>
+</section>
+
 <!-- Footer -->
 <footer class="site-footer">
   © سامانه فروش برق ایران (سافبا (SAFBA)) &nbsp;|&nbsp;
@@ -3484,14 +3556,87 @@ function setHomeBatHours(h) {
   updateSolarEstimate();
 }
 
+let regulationsLoaded = false;
+
+function formatRegulationBytes(value) {
+  const bytes = Number(value || 0);
+  if (bytes < 1024) return `${bytes.toLocaleString('fa-IR')} بایت`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString('fa-IR', { maximumFractionDigits: 1 })} کیلوبایت`;
+  return `${(bytes / (1024 * 1024)).toLocaleString('fa-IR', { maximumFractionDigits: 1 })} مگابایت`;
+}
+
+function createRegulationElement(item) {
+  const article = document.createElement('article');
+  article.className = 'regulation-item';
+
+  const head = document.createElement('div');
+  head.className = 'regulation-head';
+  const title = document.createElement('h3');
+  title.className = 'regulation-title';
+  title.textContent = item.title;
+  const date = document.createElement('time');
+  date.className = 'regulation-date';
+  date.dateTime = item.createdAt;
+  date.textContent = `بارگذاری: ${new Date(item.createdAt).toLocaleString('fa-IR', { dateStyle: 'long', timeStyle: 'short' })}`;
+  head.append(title, date);
+
+  const description = document.createElement('p');
+  description.className = 'regulation-description';
+  description.textContent = item.description;
+
+  const fileRow = document.createElement('div');
+  fileRow.className = 'regulation-file-row';
+  const fileInfo = document.createElement('div');
+  fileInfo.className = 'regulation-file-info';
+  const fileName = document.createElement('span');
+  fileName.className = 'regulation-file-name';
+  fileName.textContent = item.originalName;
+  const fileSize = document.createElement('span');
+  fileSize.textContent = formatRegulationBytes(item.fileSize);
+  fileInfo.append(fileName, fileSize);
+  const download = document.createElement('a');
+  download.className = 'regulation-download';
+  download.href = item.downloadUrl;
+  download.textContent = 'دانلود فایل';
+  download.setAttribute('download', item.originalName);
+  fileRow.append(fileInfo, download);
+
+  article.append(head, description, fileRow);
+  return article;
+}
+
+async function loadRegulations(force = false) {
+  if (regulationsLoaded && !force) return;
+  const status = document.getElementById('regulations-status');
+  const list = document.getElementById('regulations-list');
+  status.hidden = false;
+  status.textContent = 'در حال دریافت فایل‌ها...';
+  list.replaceChildren();
+  try {
+    const response = await fetch('/api/regulations', { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('دریافت اطلاعات ناموفق بود.');
+    const items = await response.json();
+    regulationsLoaded = true;
+    if (!items.length) {
+      status.textContent = 'در حال حاضر فایلی در این بخش منتشر نشده است.';
+      return;
+    }
+    status.hidden = true;
+    items.forEach((item) => list.appendChild(createRegulationElement(item)));
+  } catch (error) {
+    status.textContent = 'دریافت فایل‌های قوانین و مقررات ممکن نشد. لطفاً دوباره تلاش کنید.';
+  }
+}
+
 // ══════════════════════════════════════════════════════════
-// رندر FAQ هنگام باز شدن تب
+// رندر محتوای پویا هنگام باز شدن تب
 // ══════════════════════════════════════════════════════════
 const origShowSection = window.showSection;
 window.showSection = function(name, btn) {
   origShowSection(name, btn);
   if (name === 'faq') renderFAQ();
   if (name === 'solar') calcSolar();
+  if (name === 'regulations') loadRegulations();
   if (typeof closeMobileMenu === 'function') closeMobileMenu();
 };
 </script>
