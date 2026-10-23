@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ArrowRight, ArrowLeft, Upload, Calculator as CalcIcon, AlertCircle, CheckCircle } from "lucide-react";
+import { ArrowRight, ArrowLeft, Upload, Calculator as CalcIcon, AlertCircle, CheckCircle, ChevronDown } from "lucide-react";
 
 const persianMonths = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 const persianDateParts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "numeric" }).formatToParts(new Date());
@@ -185,62 +185,74 @@ export default function Calculator() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">نوع مشترک</label>
-                    <select 
-                      name="subscriberType"
-                      value={formData.subscriberType}
-                      onChange={handleChange}
-                      className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      data-testid="select-calc-type"
-                    >
-                      <option>صنعتی</option>
-                      <option>تجاری</option>
-                      <option>کشاورزی</option>
-                      <option>دولتی-اداری</option>
-                      <option>بیمارستانی-درمانی</option>
-                      <option>سایر</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="subscriberType"
+                        value={formData.subscriberType}
+                        onChange={handleChange}
+                        className="w-full h-11 pr-3 pl-10 appearance-none rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
+                        data-testid="select-calc-type"
+                      >
+                        <option>صنعتی</option>
+                        <option>تجاری</option>
+                        <option>کشاورزی</option>
+                        <option>دولتی-اداری</option>
+                        <option>بیمارستانی-درمانی</option>
+                        <option>سایر</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">سطح ولتاژ</label>
-                    <select 
-                      name="voltageLevel"
-                      value={formData.voltageLevel}
-                      onChange={handleChange}
-                      className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      data-testid="select-calc-voltage"
-                    >
-                      <option>فشار ضعیف (زیر ۱ کیلوولت)</option>
-                      <option>فشار متوسط (۱ تا ۶۳ کیلوولت)</option>
-                      <option>فشار قوی (بالای ۶۳ کیلوولت)</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="voltageLevel"
+                        value={formData.voltageLevel}
+                        onChange={handleChange}
+                        className="w-full h-11 pr-3 pl-10 appearance-none rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
+                        data-testid="select-calc-voltage"
+                      >
+                        <option>فشار ضعیف (زیر ۱ کیلوولت)</option>
+                        <option>فشار متوسط (۱ تا ۶۳ کیلوولت)</option>
+                        <option>فشار قوی (بالای ۶۳ کیلوولت)</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">ماه قبض</label>
-                    <select 
-                      name="billMonth"
-                      value={formData.billMonth}
-                      onChange={handleChange}
-                      className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      data-testid="select-calc-period-month"
-                    >
-                      {persianMonths.map((month) => (
-                        <option key={month} value={month}>{month}</option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="billMonth"
+                        value={formData.billMonth}
+                        onChange={handleChange}
+                        className="w-full h-11 pr-3 pl-10 appearance-none rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
+                        data-testid="select-calc-period-month"
+                      >
+                        {persianMonths.map((month) => (
+                          <option key={month} value={month}>{month}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">سال قبض</label>
-                    <select
-                      name="billYear"
-                      value={formData.billYear}
-                      onChange={handleChange}
-                      className="w-full h-11 px-3 rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                      data-testid="select-calc-period-year"
-                    >
-                      {billYears.map((year) => (
-                        <option key={year} value={year}>{year.toLocaleString("fa-IR", { useGrouping: false })}</option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="billYear"
+                        value={formData.billYear}
+                        onChange={handleChange}
+                        className="w-full h-11 pr-3 pl-10 appearance-none rounded-md border border-input bg-background text-foreground focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
+                        data-testid="select-calc-period-year"
+                      >
+                        {billYears.map((year) => (
+                          <option key={year} value={year}>{year.toLocaleString("fa-IR", { useGrouping: false })}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-foreground">تصویر قبض (اختیاری)</label>

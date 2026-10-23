@@ -544,6 +544,20 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     color: #eef3ff;
     background: #08111f;
   }
+  select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding-left: 40px !important;
+    cursor: pointer;
+    background-color: rgba(6,14,28,.72) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23f5a623' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-position: left 12px center !important;
+    background-size: 18px 18px !important;
+    background-repeat: no-repeat !important;
+  }
+  select:hover {
+    border-color: rgba(245,166,35,.5) !important;
+  }
   .wrap > header {
     padding-inline: clamp(12px, 3vw, 28px);
     text-align: center;
@@ -585,7 +599,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   .iw > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]),
   .iw > select {
     width: 100% !important;
-    padding: 11px 14px !important;
+    padding: 11px 14px 11px 40px !important;
   }
   .iw:has(.utag) > input:not([type="file"]):not([type="radio"]):not([type="checkbox"]) {
     padding-left: 48px !important;
