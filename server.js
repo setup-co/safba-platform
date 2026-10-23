@@ -414,7 +414,7 @@ async function handleApi(req, res, url) {
 
   if (req.method === "GET" && url.pathname === "/api/regulations") {
     const rows = (await db.query("SELECT id, title, description, original_name, mime_type, file_size, created_at FROM regulations ORDER BY created_at DESC, id DESC")).rows;
-    return send(res, 200, rows.map(publicRegulation));
+    return send(res, 200, rows.map(publicRegulation), { "Cache-Control": "no-store" });
   }
 
   if (req.method === "GET" && /^\/api\/regulations\/\d+\/download$/.test(url.pathname)) {

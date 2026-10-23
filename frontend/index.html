@@ -3556,8 +3556,6 @@ function setHomeBatHours(h) {
   updateSolarEstimate();
 }
 
-let regulationsLoaded = false;
-
 function formatRegulationBytes(value) {
   const bytes = Number(value || 0);
   if (bytes < 1024) return `${bytes.toLocaleString('fa-IR')} بایت`;
@@ -3577,7 +3575,8 @@ function createRegulationElement(item) {
   const date = document.createElement('time');
   date.className = 'regulation-date';
   date.dateTime = item.createdAt;
-  date.textContent = `بارگذاری: ${new Date(item.createdAt).toLocaleString('fa-IR', { dateStyle: 'long', timeStyle: 'short' })}`;
+  const createdAt = new Date(item.createdAt);
+  date.textContent = `بارگذاری: ${createdAt.toLocaleDateString('fa-IR')}، ساعت ${createdAt.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}`;
   head.append(title, date);
 
   const description = document.createElement('p');
@@ -3605,18 +3604,19 @@ function createRegulationElement(item) {
   return article;
 }
 
-async function loadRegulations(force = false) {
-  if (regulationsLoaded && !force) return;
+async function loadRegulations() {
   const status = document.getElementById('regulations-status');
   const list = document.getElementById('regulations-list');
   status.hidden = false;
   status.textContent = 'در حال دریافت فایل‌ها...';
   list.replaceChildren();
   try {
-    const response = await fetch('/api/regulations', { headers: { Accept: 'application/json' } });
+    const response = await fetch('/api/regulations', {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
     if (!response.ok) throw new Error('دریافت اطلاعات ناموفق بود.');
     const items = await response.json();
-    regulationsLoaded = true;
     if (!items.length) {
       status.textContent = 'در حال حاضر فایلی در این بخش منتشر نشده است.';
       return;
