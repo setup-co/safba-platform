@@ -37,7 +37,7 @@ import java.io.File;
 import java.io.IOException;
 
 public class MainActivity extends Activity {
-    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.7";
+    private static final String BASE_URL = "https://safba.ir/?app=android&v=1.8";
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private static final double OFFICE_LATITUDE = 35.772351;
     private static final double OFFICE_LONGITUDE = 51.360707;
@@ -81,13 +81,13 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return openExternalMapIfNeeded(request.getUrl().toString());
+                return openExternalActionIfNeeded(request.getUrl().toString());
             }
 
             @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return openExternalMapIfNeeded(url);
+                return openExternalActionIfNeeded(url);
             }
 
             @Override
@@ -218,11 +218,22 @@ public class MainActivity extends Activity {
         cameraImageUri = null;
     }
 
-    private boolean openExternalMapIfNeeded(String url) {
+    private boolean openExternalActionIfNeeded(String url) {
         if (url == null) return false;
 
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme();
+
+        if ("tel".equalsIgnoreCase(scheme)) {
+            Intent dialIntent = new Intent(Intent.ACTION_DIAL, uri);
+            try {
+                startActivity(dialIntent);
+            } catch (ActivityNotFoundException exception) {
+                Toast.makeText(this, "برنامه شماره‌گیر روی دستگاه پیدا نشد.", Toast.LENGTH_LONG).show();
+            }
+            return true;
+        }
+
         String host = uri.getHost();
         boolean isMapUrl = "geo".equalsIgnoreCase(scheme)
                 || "google.navigation".equalsIgnoreCase(scheme)
