@@ -960,8 +960,91 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
   @media (min-width: 761px) {
     .safba-mobile-menu-spacer { display: none; }
   }
+
+  .safba-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(3, 10, 20, .74);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s ease, visibility .18s ease;
+  }
+  .safba-dialog-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .safba-dialog {
+    width: min(390px, 100%);
+    padding: 22px;
+    border: 1px solid rgba(245, 166, 35, .35);
+    border-radius: 12px;
+    background: #0d2140;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, .45);
+    color: #eef3ff;
+    text-align: right;
+    transform: translateY(10px) scale(.98);
+    transition: transform .18s ease;
+  }
+  .safba-dialog-backdrop.open .safba-dialog { transform: translateY(0) scale(1); }
+  .safba-dialog-title { margin: 0 0 8px; color: #f5a623; font-size: 16px; font-weight: 800; }
+  .safba-dialog-message { margin: 0; color: rgba(255,255,255,.88); font-size: 14px; line-height: 2; white-space: pre-line; }
+  .safba-dialog-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+  .safba-dialog-ok {
+    min-width: 88px;
+    min-height: 38px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #f5a623;
+    color: #0f2548;
+    font: 800 13px "Tahoma", sans-serif;
+    cursor: pointer;
+  }
+  .safba-dialog-ok:focus-visible { outline: 3px solid rgba(61,214,232,.55); outline-offset: 2px; }
 </style>
 <script>
+window.showSafbaDialog = function(message, title = 'پیام سافبا') {
+  let backdrop = document.getElementById('safba-dialog-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'safba-dialog-backdrop';
+    backdrop.className = 'safba-dialog-backdrop';
+    backdrop.innerHTML = `
+      <section class="safba-dialog" role="alertdialog" aria-modal="true" aria-labelledby="safba-dialog-title" aria-describedby="safba-dialog-message">
+        <h2 class="safba-dialog-title" id="safba-dialog-title"></h2>
+        <p class="safba-dialog-message" id="safba-dialog-message"></p>
+        <div class="safba-dialog-actions"><button class="safba-dialog-ok" type="button">متوجه شدم</button></div>
+      </section>`;
+    document.body.appendChild(backdrop);
+    const closeDialog = () => {
+      backdrop.classList.remove('open');
+      document.removeEventListener('keydown', handleKeydown);
+    };
+    const handleKeydown = (event) => {
+      if (event.key === 'Escape' || event.key === 'Enter') closeDialog();
+    };
+    backdrop.querySelector('.safba-dialog-ok').addEventListener('click', closeDialog);
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) closeDialog();
+    });
+    backdrop._open = () => {
+      document.addEventListener('keydown', handleKeydown);
+      requestAnimationFrame(() => {
+        backdrop.classList.add('open');
+        backdrop.querySelector('.safba-dialog-ok').focus();
+      });
+    };
+  }
+  backdrop.querySelector('.safba-dialog-title').textContent = title;
+  backdrop.querySelector('.safba-dialog-message').textContent = String(message || 'خطایی رخ داده است.');
+  backdrop._open();
+};
+
 (function(){
   const faDigits = '۰۱۲۳۴۵۶۷۸۹';
   const arDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -1233,10 +1316,10 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     const consumptionKwh = num('cons');
     const currentTotalRial = num('total');
     const effectiveRate = num('eff-rate');
-    if (!phone) { alert('لطفاً شماره تماس را وارد کنید.'); return; }
-    if (!/^\d+$/.test(phone)) { alert('شماره تماس باید فقط شامل عدد باشد.'); return; }
+    if (!phone) { showSafbaDialog('لطفاً شماره تماس را وارد کنید.'); return; }
+    if (!/^\d+$/.test(phone)) { showSafbaDialog('شماره تماس باید فقط شامل عدد باشد.'); return; }
     if (!consumptionKwh || !currentTotalRial || !effectiveRate) {
-      alert('لطفاً اطلاعات قبض را کامل وارد کنید و سپس درخواست را ثبت کنید.');
+      showSafbaDialog('لطفاً اطلاعات قبض را کامل وارد کنید و سپس درخواست را ثبت کنید.');
       return;
     }
     try {
@@ -1260,9 +1343,9 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
         billImageDataUrl: typeof uploadedBillDataUrl !== 'undefined' ? uploadedBillDataUrl : '',
         note: 'درخواست مشاوره رایگان از گزارش ماشین‌حساب'
       });
-      alert('درخواست شما ثبت شد. کارشناسان سافبا با شما تماس می‌گیرند.');
+      showSafbaDialog('درخواست شما ثبت شد. کارشناسان سافبا با شما تماس می‌گیرند.');
     } catch (error) {
-      alert(error.message);
+      showSafbaDialog(error.message);
     }
   };
 
@@ -1278,9 +1361,9 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     const name = val('sol-name');
     const phone = val('sol-phone');
     const hasLocation = ['land','roof','shed','home'].some((type) => checked('loc-' + type));
-    if (!name) { alert('لطفاً نام خود را وارد کنید.'); return; }
-    if (!phone) { alert('لطفاً شماره تماس خود را وارد کنید.'); return; }
-    if (!hasLocation) { alert('لطفاً حداقل یک محل احداث را انتخاب کنید.'); return; }
+    if (!name) { showSafbaDialog('لطفاً نام خود را وارد کنید.'); return; }
+    if (!phone) { showSafbaDialog('لطفاً شماره تماس خود را وارد کنید.'); return; }
+    if (!hasLocation) { showSafbaDialog('لطفاً حداقل یک محل احداث را انتخاب کنید.'); return; }
 
     const homeBatYes = checked('home-bat-yes');
     const selectedHours = document.querySelector('input[name="home-hours"]:checked')?.value || '';
@@ -1302,7 +1385,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     try {
       await postJson('/api/consultations', payload);
     } catch (error) {
-      alert(error.message);
+      showSafbaDialog(error.message);
       return;
     }
 
@@ -1353,7 +1436,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     const total = num('total');
     const effective = num('eff-rate') || (consumption > 0 ? total / consumption : 0);
     if (!consumption || !total || !effective) {
-      alert('لطفاً مصرف، مبلغ کل و نرخ مؤثر قبض را کامل وارد کنید.');
+      showSafbaDialog('لطفاً مصرف، مبلغ کل و نرخ مؤثر قبض را کامل وارد کنید.');
       return;
     }
     setDisplayNumber('eff-rate', effective);
@@ -1365,7 +1448,7 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
     const consumption = num('cons');
     const total = num('total');
     if (!consumption || !total) {
-      alert('لطفاً ابتدا اطلاعات قبض را کامل کنید.');
+      showSafbaDialog('لطفاً ابتدا اطلاعات قبض را کامل کنید.');
       return;
     }
 
@@ -2105,12 +2188,12 @@ function isAllowedBillFile(file) {
 function showPreview(e){
   const f=e.target.files[0]; if(!f) return;
   if(!isAllowedBillFile(f)){
-    alert('فقط فایل تصویر یا PDF قبض قابل بارگذاری است.');
+    showSafbaDialog('فقط فایل تصویر یا PDF قبض قابل بارگذاری است.');
     e.target.value='';
     return;
   }
   if(f.size > MAX_BILL_FILE_SIZE){
-    alert('حجم فایل قبض نباید بیشتر از ۱۰ مگابایت باشد.');
+    showSafbaDialog('حجم فایل قبض نباید بیشتر از ۱۰ مگابایت باشد.');
     e.target.value='';
     return;
   }
@@ -2171,8 +2254,8 @@ function goStep2(){
   const c=getNumericVal('cons');
   const t=getRialVal('total');
   const r=getNumericVal('eff-rate');
-  if(!c||!t){ alert('لطفاً مصرف ماهانه و بهای انرژی پشتیبانی شده را وارد کنید.'); return; }
-  if(!r){ alert('لطفاً نرخ انرژی پشتیبانی شده را از روی قبض وارد کنید.'); return; }
+  if(!c||!t){ showSafbaDialog('لطفاً مصرف ماهانه و بهای انرژی پشتیبانی شده را وارد کنید.'); return; }
+  if(!r){ showSafbaDialog('لطفاً نرخ انرژی پشتیبانی شده را از روی قبض وارد کنید.'); return; }
   setStep(2);
   document.getElementById('p2').style.display='block';
   autoFill();
@@ -2205,7 +2288,7 @@ function genReport(){
   const period=window.getBillPeriod ? window.getBillPeriod() : '';
 
   if(!cons || !total){
-    alert('لطفاً مصرف ماهانه و بهای انرژی پشتیبانی شده را وارد کنید.');
+    showSafbaDialog('لطفاً مصرف ماهانه و بهای انرژی پشتیبانی شده را وارد کنید.');
     return;
   }
 
@@ -3292,9 +3375,9 @@ function submitSolarRequest() {
   const hasShed = document.getElementById('loc-shed')?.checked;
   const hasHome = document.getElementById('loc-home')?.checked;
 
-  if (!name)  { alert('لطفاً نام خود را وارد کنید.'); return; }
-  if (!phone) { alert('لطفاً شماره تماس خود را وارد کنید.'); return; }
-  if (!hasLand && !hasRoof && !hasShed && !hasHome) { alert('لطفاً حداقل یک محل احداث را انتخاب کنید.'); return; }
+  if (!name)  { showSafbaDialog('لطفاً نام خود را وارد کنید.'); return; }
+  if (!phone) { showSafbaDialog('لطفاً شماره تماس خود را وارد کنید.'); return; }
+  if (!hasLand && !hasRoof && !hasShed && !hasHome) { showSafbaDialog('لطفاً حداقل یک محل احداث را انتخاب کنید.'); return; }
 
   // Read home battery info
   const homeBatYes = document.getElementById('home-bat-yes')?.checked;

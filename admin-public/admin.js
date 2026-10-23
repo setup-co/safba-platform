@@ -11,6 +11,43 @@ const adminTabs = Array.from(document.querySelectorAll(".admin-tab"));
 const adminPanels = Array.from(document.querySelectorAll(".admin-panel"));
 let licenseImageDataUrl = "";
 
+function showSafbaDialog(message, title = "پیام سافبا") {
+  let backdrop = document.querySelector("#safba-dialog-backdrop");
+  if (!backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.id = "safba-dialog-backdrop";
+    backdrop.className = "safba-dialog-backdrop";
+    backdrop.innerHTML = `
+      <section class="safba-dialog" role="alertdialog" aria-modal="true" aria-labelledby="safba-dialog-title" aria-describedby="safba-dialog-message">
+        <h2 class="safba-dialog-title" id="safba-dialog-title"></h2>
+        <p class="safba-dialog-message" id="safba-dialog-message"></p>
+        <div class="safba-dialog-actions"><button class="safba-dialog-ok" type="button">متوجه شدم</button></div>
+      </section>`;
+    document.body.appendChild(backdrop);
+    const closeDialog = () => {
+      backdrop.classList.remove("open");
+      document.removeEventListener("keydown", handleKeydown);
+    };
+    const handleKeydown = (event) => {
+      if (event.key === "Escape" || event.key === "Enter") closeDialog();
+    };
+    backdrop.querySelector(".safba-dialog-ok").addEventListener("click", closeDialog);
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) closeDialog();
+    });
+    backdrop._open = () => {
+      document.addEventListener("keydown", handleKeydown);
+      requestAnimationFrame(() => {
+        backdrop.classList.add("open");
+        backdrop.querySelector(".safba-dialog-ok").focus();
+      });
+    };
+  }
+  backdrop.querySelector(".safba-dialog-title").textContent = title;
+  backdrop.querySelector(".safba-dialog-message").textContent = String(message || "خطایی رخ داده است.");
+  backdrop._open();
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;",
@@ -118,7 +155,7 @@ login.addEventListener("submit", async (event) => {
     await json("/api/admin/login", { method: "POST", body: JSON.stringify(data) });
     await showDashboard();
   } catch (error) {
-    alert(error.message);
+    showSafbaDialog(error.message);
   }
 });
 
@@ -142,7 +179,7 @@ settingsForm.addEventListener("submit", async (event) => {
   if (updated.knowledgeBaseFileName && knowledgeFileHint) {
     knowledgeFileHint.textContent = `فایل فعلی: ${updated.knowledgeBaseFileName}`;
   }
-  alert("تنظیمات ذخیره شد.");
+  showSafbaDialog("تنظیمات ذخیره شد.");
 });
 
 knowledgeFile.addEventListener("change", () => {

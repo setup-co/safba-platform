@@ -395,6 +395,49 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 .table-wrap { overflow-x: auto; }
 .pill { display: inline-block; border-radius: 99px; padding: 4px 10px; background: rgba(61,214,232,.12); color: var(--cyan); font-size: 12px; }
 
+.safba-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3,10,20,.74);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .18s ease, visibility .18s ease;
+}
+.safba-dialog-backdrop.open { opacity: 1; visibility: visible; }
+.safba-dialog {
+  width: min(390px, 100%);
+  padding: 22px;
+  border: 1px solid rgba(245,166,35,.35);
+  border-radius: 12px;
+  background: #0d2140;
+  box-shadow: 0 22px 60px rgba(0,0,0,.45);
+  color: #eef3ff;
+  text-align: right;
+  transform: translateY(10px) scale(.98);
+  transition: transform .18s ease;
+}
+.safba-dialog-backdrop.open .safba-dialog { transform: translateY(0) scale(1); }
+.safba-dialog-title { margin: 0 0 8px; color: var(--gold-bright); font-size: 16px; font-weight: 800; }
+.safba-dialog-message { margin: 0; color: rgba(255,255,255,.88); font-size: 14px; line-height: 2; white-space: pre-line; }
+.safba-dialog-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+.safba-dialog-ok {
+  min-width: 88px;
+  min-height: 38px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gold-bright);
+  color: #0f2548;
+  font: 800 13px "Vazirmatn", sans-serif;
+  cursor: pointer;
+}
+.safba-dialog-ok:focus-visible { outline: 3px solid rgba(61,214,232,.55); outline-offset: 2px; }
+
 @media (max-width: 780px) {
   .topbar .shell {
     display: grid;
