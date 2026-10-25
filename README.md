@@ -32,14 +32,21 @@ ARVAN_AI_MODEL=...
 
 اگر این مقادیر تنظیم نشده باشند، ربات فقط از متن مرتبط پایگاه دانش بارگذاری‌شده در پنل مدیریت پاسخ کنترل‌شده می‌دهد.
 
-برای اتصال رمز یکبار مصرف به سرویس پیامکی، یک webhook با قرارداد JSON زیر تنظیم کنید:
+برای اتصال رمز یکبار مصرف به سرویس SOAP مرکز پیامک میهن، مقادیر زیر را فقط در فایل `.env` سرور تنظیم کنید:
 
 ```env
-SMS_API_URL=https://sms-provider.example/send
-SMS_API_KEY=...
+SMS_PROVIDER=soap
+SMS_SOAP_URL=http://www.mihansmscenter.com/webservice/index.php
+SMS_SOAP_USERNAME=...
+SMS_SOAP_PASSWORD=...
+SMS_SOAP_FROM=...
+SMS_SOAP_ACTION=send
+SMS_SOAP_NAMESPACE=http://www.mihansmscenter.com/webservice/
+SMS_SOAP_ACTION_HEADER=http://www.mihansmscenter.com/webservice/#send
+SMS_SOAP_TIMEOUT_MS=15000
 ```
 
-سرور درخواست `POST` شامل `phone`، `code`، `template` و `message` را ارسال می‌کند. برای آزمون محلی می‌توان `OTP_TEST_MODE=true` و `NODE_ENV=development` را تنظیم کرد؛ کد آزمایشی در محیط production هرگز بازگردانده نمی‌شود.
+سرویس با SOAP 1.1 و متد `send` فراخوانی می‌شود و پاسخ تنها در صورت دریافت `status=0` موفق در نظر گرفته می‌شود. برای آزمون محلی می‌توان `OTP_TEST_MODE=true` و `NODE_ENV=development` را تنظیم کرد؛ کد آزمایشی در محیط production هرگز بازگردانده نمی‌شود. حالت webhook قبلی نیز با `SMS_PROVIDER=webhook`، `SMS_API_URL` و `SMS_API_KEY` همچنان پشتیبانی می‌شود.
 
 ## امکانات پیاده‌سازی‌شده
 

@@ -261,13 +261,92 @@ function otpMatches(expectedHash, publicId, phone, code) {
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
 
+function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+async function sendSoapSms(phone, message) {
+  const endpoint = String(process.env.SMS_SOAP_URL || "").trim();
+  const username = String(process.env.SMS_SOAP_USERNAME || "").trim();
+  const password = String(process.env.SMS_SOAP_PASSWORD || "").trim();
+  const from = String(process.env.SMS_SOAP_FROM || "").trim();
+  const action = String(process.env.SMS_SOAP_ACTION || "send").trim();
+  const namespace = String(process.env.SMS_SOAP_NAMESPACE || "http://www.mihansmscenter.com/webservice/").trim();
+  const soapAction = String(process.env.SMS_SOAP_ACTION_HEADER || `${namespace}#${action}`).trim();
+  const timeoutMs = Math.min(Math.max(Number(process.env.SMS_SOAP_TIMEOUT_MS || 15_000), 1_000), 30_000);
+
+  if (!endpoint || !username || !password || !from || !/^[A-Za-z_][\w.-]*$/.test(action)) {
+    throw Object.assign(new Error("تنظیمات سرویس پیامک کامل نیست"), { status: 503 });
+  }
+
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <soapenv:Body soapenv:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+    <ns1:${action} xmlns:ns1="${escapeXml(namespace)}">
+      <username xsi:type="xsd:string">${escapeXml(username)}</username>
+      <password xsi:type="xsd:string">${escapeXml(password)}</password>
+      <to xsi:type="xsd:string">${escapeXml(phone)}</to>
+      <from xsi:type="xsd:string">${escapeXml(from)}</from>
+      <message xsi:type="xsd:string">${escapeXml(message)}</message>
+      <send_time xsi:type="xsd:int">0</send_time>
+      <check_duplicate xsi:type="xsd:boolean">true</check_duplicate>
+      <udh xsi:type="xsd:string"></udh>
+    </ns1:${action}>
+  </soapenv:Body>
+</soapenv:Envelope>`;
+
+  let response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/xml; charset=utf-8",
+        SOAPAction: `"${soapAction}"`,
+        Accept: "text/xml",
+      },
+      body: xml,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    console.error("SOAP SMS network error:", error?.message || error);
+    throw Object.assign(new Error("ارتباط با سرویس پیامک برقرار نشد"), { status: 502 });
+  }
+
+  const responseText = await response.text();
+  const hasFault = /<(?:\w+:)?Fault\b/i.test(responseText);
+  const statusMatch = /<(?:\w+:)?status[^>]*>\s*(-?\d+)\s*<\/(?:\w+:)?status>/i.exec(responseText);
+  const identifierMatch = /<(?:\w+:)?identifier[^>]*>\s*([^<]+?)\s*<\/(?:\w+:)?identifier>/i.exec(responseText);
+  const accepted = response.ok && !hasFault && statusMatch?.[1] === "0";
+  if (!accepted) {
+    console.error("SOAP SMS rejected:", {
+      httpStatus: response.status,
+      providerStatus: statusMatch?.[1] || null,
+      fault: hasFault,
+    });
+    throw Object.assign(new Error("ارسال پیامک توسط سرویس‌دهنده پذیرفته نشد"), { status: 502 });
+  }
+
+  return { providerMessageId: identifierMatch?.[1] || null };
+}
+
 async function sendOtpMessage(phone, code) {
+  const provider = String(process.env.SMS_PROVIDER || "webhook").trim().toLowerCase();
   const smsApiUrl = String(process.env.SMS_API_URL || "").trim();
   const smsApiKey = String(process.env.SMS_API_KEY || "").trim();
   const testMode = process.env.OTP_TEST_MODE === "true" && process.env.NODE_ENV !== "production";
   if (testMode) {
     console.log(`[OTP TEST] ${phone}: ${code}`);
     return { testCode: code };
+  }
+  const message = `کد ورود به سامانه سافبا: ${code}`;
+  if (provider === "soap") {
+    await sendSoapSms(phone, message);
+    return {};
   }
   if (!smsApiUrl) {
     throw Object.assign(new Error("سرویس پیامک هنوز پیکربندی نشده است"), { status: 503 });
@@ -283,7 +362,7 @@ async function sendOtpMessage(phone, code) {
       phone,
       code,
       template: "safba-otp",
-      message: `کد ورود به سامانه سافبا: ${code}`,
+      message,
     }),
     signal: AbortSignal.timeout(10_000),
   });
