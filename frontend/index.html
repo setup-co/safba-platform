@@ -63,6 +63,27 @@
     font-weight: 400;
     margin-top: 4px;
   }
+  .user-auth-button {
+    max-width: 180px;
+    min-height: 36px;
+    padding: 7px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid rgba(245,166,35,.65);
+    border-radius: 8px;
+    background: rgba(13,33,64,.72);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .user-auth-button:hover { background: #f5a623; color: #0f2548; }
+  .user-auth-button.logged-in { border-color: rgba(61,214,232,.65); }
+  .user-auth-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ── Nav tabs ── */
   .nav-tabs {
@@ -798,8 +819,17 @@ input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,20
       letter-spacing: .45px;
       text-align: center;
     }
-    .site-header .header-safba {
+    .site-header .user-auth-button {
       order: 3;
+      width: 50px;
+      max-width: 50px;
+      min-height: 31px;
+      padding: 5px 6px;
+      flex: 0 0 50px;
+      font-size: 8px;
+    }
+    .site-header .header-safba {
+      order: 4;
       display: block;
       flex: 0 0 auto;
       max-width: 58px;
@@ -1721,6 +1751,9 @@ window.showSafbaDialog = function(message, title = 'پیام سافبا') {
     سامانه فروش برق ایران — سافبا (SAFBA)
     <span>IRAN POWER SALES SYSTEM</span>
   </div>
+  <a class="user-auth-button" id="userAuthButton" href="/account.html" aria-label="ورود یا عضویت کاربر">
+    <span id="userAuthLabel">ورود / عضویت</span>
+  </a>
   <div class="header-safba">
     SAFBA
     <small>SAFBA.IR</small>
@@ -3917,6 +3950,22 @@ window.showSection = function(name, btn) {
       setTimeout(syncChatWithViewport, 180);
     }
   });
+})();
+</script>
+<script>
+(function setupUserAccountStatus(){
+  const button = document.getElementById('userAuthButton');
+  const label = document.getElementById('userAuthLabel');
+  if (!button || !label) return;
+  fetch('/api/auth/me', { cache: 'no-store', headers: { Accept: 'application/json' } })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (!data?.authenticated || !data.user) return;
+      label.textContent = data.user.fullName;
+      button.classList.add('logged-in');
+      button.setAttribute('aria-label', `حساب کاربری ${data.user.fullName}`);
+    })
+    .catch(() => {});
 })();
 </script>
 </body>

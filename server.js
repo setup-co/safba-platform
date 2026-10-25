@@ -18,6 +18,7 @@ const UPLOAD_DIR = path.join(__dirname, "data", "uploads");
 const DOWNLOAD_DIR = path.join(__dirname, "download");
 const FRONTEND_DIR = path.join(__dirname, "frontend", "dist", "public");
 const ADMIN_DIR = path.join(__dirname, "admin-public");
+const ACCOUNT_DIR = path.join(__dirname, "account-public");
 
 await mkdir(UPLOAD_DIR, { recursive: true });
 await mkdir(DOWNLOAD_DIR, { recursive: true });
@@ -83,6 +84,35 @@ await db.query(`
     content TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
+
+  CREATE TABLE IF NOT EXISTS users (
+    id BIGSERIAL PRIMARY KEY,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL,
+    bill_id TEXT NOT NULL,
+    phone TEXT UNIQUE NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    last_login_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE IF NOT EXISTS otp_challenges (
+    id BIGSERIAL PRIMARY KEY,
+    public_id TEXT UNIQUE NOT NULL,
+    phone TEXT NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('login', 'register')),
+    code_hash TEXT NOT NULL,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    max_attempts INTEGER NOT NULL DEFAULT 5,
+    expires_at TIMESTAMPTZ NOT NULL,
+    consumed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE INDEX IF NOT EXISTS otp_challenges_phone_created_idx
+    ON otp_challenges (phone, created_at DESC);
 
   CREATE TABLE IF NOT EXISTS regulations (
     id BIGSERIAL PRIMARY KEY,
@@ -160,6 +190,139 @@ function getSession(req) {
     return data.exp > Date.now() ? data : null;
   } catch {
     return null;
+  }
+}
+
+function normalizeDigits(value) {
+  return String(value || "")
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+}
+
+function normalizeIranMobile(value) {
+  let phone = normalizeDigits(value).replace(/[^0-9+]/g, "");
+  if (phone.startsWith("+98")) phone = `0${phone.slice(3)}`;
+  if (phone.startsWith("0098")) phone = `0${phone.slice(4)}`;
+  if (/^9\d{9}$/.test(phone)) phone = `0${phone}`;
+  return /^09\d{9}$/.test(phone) ? phone : null;
+}
+
+function createUserSession(userId) {
+  const payload = Buffer.from(JSON.stringify({ type: "user", userId: Number(userId), exp: Date.now() + 1000 * 60 * 60 * 24 * 30 })).toString("base64url");
+  return `${payload}.${sign(`user:${payload}`)}`;
+}
+
+function getUserSession(req) {
+  const cookie = req.headers.cookie || "";
+  const match = cookie.match(/(?:^|; )safba_user_session=([^;]+)/);
+  if (!match) return null;
+  const [payload, signature] = decodeURIComponent(match[1]).split(".");
+  if (!payload || !signature || signature !== sign(`user:${payload}`)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return data.type === "user" && data.exp > Date.now() && Number.isSafeInteger(Number(data.userId)) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+function userSessionCookie(userId) {
+  const secure = COOKIE_SECURE ? "; Secure" : "";
+  return `safba_user_session=${encodeURIComponent(createUserSession(userId))}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${secure}`;
+}
+
+function clearUserSessionCookie() {
+  const secure = COOKIE_SECURE ? "; Secure" : "";
+  return `safba_user_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`;
+}
+
+function publicUser(row) {
+  return {
+    id: Number(row.id),
+    firstName: row.first_name,
+    lastName: row.last_name,
+    fullName: `${row.first_name} ${row.last_name}`.trim(),
+    billId: row.bill_id,
+    phone: row.phone,
+    isActive: row.is_active,
+    createdAt: row.created_at,
+    lastLoginAt: row.last_login_at,
+  };
+}
+
+function otpHash(publicId, phone, code) {
+  return crypto.createHmac("sha256", SESSION_SECRET).update(`${publicId}:${phone}:${code}`).digest("hex");
+}
+
+function otpMatches(expectedHash, publicId, phone, code) {
+  const actualHash = otpHash(publicId, phone, code);
+  const expected = Buffer.from(expectedHash, "hex");
+  const actual = Buffer.from(actualHash, "hex");
+  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
+
+async function sendOtpMessage(phone, code) {
+  const smsApiUrl = String(process.env.SMS_API_URL || "").trim();
+  const smsApiKey = String(process.env.SMS_API_KEY || "").trim();
+  const testMode = process.env.OTP_TEST_MODE === "true" && process.env.NODE_ENV !== "production";
+  if (testMode) {
+    console.log(`[OTP TEST] ${phone}: ${code}`);
+    return { testCode: code };
+  }
+  if (!smsApiUrl) {
+    throw Object.assign(new Error("سرویس پیامک هنوز پیکربندی نشده است"), { status: 503 });
+  }
+
+  const response = await fetch(smsApiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(smsApiKey ? { Authorization: `Bearer ${smsApiKey}` } : {}),
+    },
+    body: JSON.stringify({
+      phone,
+      code,
+      template: "safba-otp",
+      message: `کد ورود به سامانه سافبا: ${code}`,
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    throw Object.assign(new Error("ارسال پیامک با خطا روبه‌رو شد"), { status: 502 });
+  }
+  return {};
+}
+
+async function createOtpChallenge(phone, purpose, payload = {}) {
+  await db.query("DELETE FROM otp_challenges WHERE created_at < now() - interval '1 day'");
+  const latest = (await db.query(
+    "SELECT created_at FROM otp_challenges WHERE phone = $1 ORDER BY created_at DESC LIMIT 1",
+    [phone],
+  )).rows[0];
+  if (latest && Date.now() - new Date(latest.created_at).getTime() < 60_000) {
+    throw Object.assign(new Error("برای ارسال مجدد کد، یک دقیقه صبر کنید"), { status: 429 });
+  }
+  const recentCount = Number((await db.query(
+    "SELECT COUNT(*) AS count FROM otp_challenges WHERE phone = $1 AND created_at > now() - interval '10 minutes'",
+    [phone],
+  )).rows[0].count);
+  if (recentCount >= 3) {
+    throw Object.assign(new Error("تعداد درخواست‌ها بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید"), { status: 429 });
+  }
+
+  await db.query("UPDATE otp_challenges SET consumed_at = now() WHERE phone = $1 AND purpose = $2 AND consumed_at IS NULL", [phone, purpose]);
+  const publicId = crypto.randomBytes(18).toString("hex");
+  const code = String(crypto.randomInt(10_000, 100_000));
+  await db.query(`
+    INSERT INTO otp_challenges (public_id, phone, purpose, code_hash, payload, expires_at)
+    VALUES ($1, $2, $3, $4, $5, now() + interval '5 minutes')
+  `, [publicId, phone, purpose, otpHash(publicId, phone, code), JSON.stringify(payload)]);
+  try {
+    const delivery = await sendOtpMessage(phone, code);
+    return { challengeId: publicId, expiresIn: 300, ...delivery };
+  } catch (error) {
+    await db.query("DELETE FROM otp_challenges WHERE public_id = $1", [publicId]);
+    throw error;
   }
 }
 
@@ -541,6 +704,122 @@ async function handleApi(req, res, url) {
     return send(res, 200, { answer });
   }
 
+  if (req.method === "GET" && url.pathname === "/api/auth/me") {
+    const session = getUserSession(req);
+    if (!session) return send(res, 200, { authenticated: false }, { "Cache-Control": "no-store" });
+    const user = (await db.query(
+      "SELECT id, first_name, last_name, bill_id, phone, is_active, created_at, last_login_at FROM users WHERE id = $1",
+      [session.userId],
+    )).rows[0];
+    if (!user || !user.is_active) {
+      return send(res, 200, { authenticated: false }, {
+        "Cache-Control": "no-store",
+        "Set-Cookie": clearUserSessionCookie(),
+      });
+    }
+    return send(res, 200, { authenticated: true, user: publicUser(user) }, { "Cache-Control": "no-store" });
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/auth/request-login") {
+    const body = await readJson(req, 32_000);
+    const phone = normalizeIranMobile(body.phone);
+    if (!phone) return send(res, 422, { error: "شماره موبایل را به صورت 09xxxxxxxxx وارد کنید" });
+    const user = (await db.query("SELECT id, is_active FROM users WHERE phone = $1", [phone])).rows[0];
+    if (!user) return send(res, 404, { error: "حسابی با این شماره پیدا نشد؛ ابتدا عضو شوید" });
+    if (!user.is_active) return send(res, 403, { error: "حساب کاربری شما غیرفعال است" });
+    return send(res, 201, await createOtpChallenge(phone, "login"));
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/auth/request-registration") {
+    const body = await readJson(req, 32_000);
+    const phone = normalizeIranMobile(body.phone);
+    const firstName = String(body.firstName || "").trim().replace(/\s+/g, " ");
+    const lastName = String(body.lastName || "").trim().replace(/\s+/g, " ");
+    const billId = normalizeDigits(body.billId).replace(/\D/g, "");
+    if (!phone) return send(res, 422, { error: "شماره موبایل را به صورت 09xxxxxxxxx وارد کنید" });
+    if (firstName.length < 2 || firstName.length > 80 || lastName.length < 2 || lastName.length > 80) {
+      return send(res, 422, { error: "نام و نام خانوادگی معتبر را وارد کنید" });
+    }
+    if (!/^\d{6,20}$/.test(billId)) {
+      return send(res, 422, { error: "شماره قبض برق باید بین ۶ تا ۲۰ رقم باشد" });
+    }
+    const existing = (await db.query("SELECT is_active FROM users WHERE phone = $1", [phone])).rows[0];
+    if (existing) {
+      return send(res, existing.is_active ? 409 : 403, {
+        error: existing.is_active ? "این شماره قبلاً عضو شده است؛ از بخش ورود استفاده کنید" : "حساب مرتبط با این شماره غیرفعال است",
+      });
+    }
+    return send(res, 201, await createOtpChallenge(phone, "register", { firstName, lastName, billId }));
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/auth/verify") {
+    const body = await readJson(req, 32_000);
+    const challengeId = String(body.challengeId || "").trim();
+    const code = normalizeDigits(body.code).replace(/\D/g, "");
+    if (!/^[a-f0-9]{36}$/.test(challengeId) || !/^\d{5}$/.test(code)) {
+      return send(res, 422, { error: "کد پنج‌رقمی معتبر را وارد کنید" });
+    }
+    const challenge = (await db.query("SELECT * FROM otp_challenges WHERE public_id = $1", [challengeId])).rows[0];
+    if (!challenge || challenge.consumed_at || new Date(challenge.expires_at).getTime() <= Date.now()) {
+      return send(res, 410, { error: "کد منقضی شده است؛ کد جدیدی دریافت کنید" });
+    }
+    if (challenge.attempts >= challenge.max_attempts) {
+      return send(res, 429, { error: "تعداد تلاش‌ها بیش از حد مجاز است؛ کد جدیدی دریافت کنید" });
+    }
+    if (!otpMatches(challenge.code_hash, challenge.public_id, challenge.phone, code)) {
+      const attempts = Number(challenge.attempts) + 1;
+      await db.query(
+        "UPDATE otp_challenges SET attempts = $1, consumed_at = CASE WHEN $1 >= max_attempts THEN now() ELSE consumed_at END WHERE id = $2",
+        [attempts, challenge.id],
+      );
+      return send(res, 422, { error: attempts >= challenge.max_attempts ? "کد غیرفعال شد؛ کد جدیدی دریافت کنید" : "کد واردشده صحیح نیست" });
+    }
+
+    const client = await db.connect();
+    try {
+      await client.query("BEGIN");
+      const consumed = await client.query(
+        "UPDATE otp_challenges SET consumed_at = now(), payload = '{}'::jsonb WHERE id = $1 AND consumed_at IS NULL RETURNING id",
+        [challenge.id],
+      );
+      if (!consumed.rowCount) throw Object.assign(new Error("این کد قبلاً استفاده شده است"), { status: 409 });
+
+      let user;
+      if (challenge.purpose === "register") {
+        const payload = typeof challenge.payload === "string" ? JSON.parse(challenge.payload) : challenge.payload;
+        user = (await client.query(`
+          INSERT INTO users (first_name, last_name, bill_id, phone, last_login_at)
+          VALUES ($1, $2, $3, $4, now())
+          RETURNING id, first_name, last_name, bill_id, phone, is_active, created_at, last_login_at
+        `, [payload.firstName, payload.lastName, payload.billId, challenge.phone])).rows[0];
+      } else {
+        user = (await client.query(`
+          UPDATE users SET last_login_at = now(), updated_at = now()
+          WHERE phone = $1 AND is_active = true
+          RETURNING id, first_name, last_name, bill_id, phone, is_active, created_at, last_login_at
+        `, [challenge.phone])).rows[0];
+        if (!user) throw Object.assign(new Error("حساب کاربری فعال پیدا نشد"), { status: 403 });
+      }
+      await client.query("COMMIT");
+      return send(res, 200, {
+        authenticated: true,
+        registered: challenge.purpose === "register",
+        message: challenge.purpose === "register" ? "ثبت‌نام شما با موفقیت انجام شد" : "با موفقیت وارد شدید",
+        user: publicUser(user),
+      }, { "Set-Cookie": userSessionCookie(user.id) });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      if (error.code === "23505") throw Object.assign(new Error("این شماره قبلاً عضو شده است"), { status: 409 });
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/auth/logout") {
+    return send(res, 200, { ok: true }, { "Set-Cookie": clearUserSessionCookie() });
+  }
+
   if (req.method === "POST" && url.pathname === "/api/admin/login") {
     const body = await readJson(req);
     const admin = (await db.query("SELECT * FROM admins WHERE username = $1", [body.username || ""])).rows[0];
@@ -564,6 +843,35 @@ async function handleApi(req, res, url) {
     if (req.method === "GET" && url.pathname === "/api/admin/consultations") {
       const rows = (await db.query("SELECT *, calculation_json::text AS calculation_json FROM consultations ORDER BY created_at DESC")).rows;
       return send(res, 200, rows.map((row) => ({ ...row, calculation: JSON.parse(row.calculation_json) })));
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/admin/users") {
+      const rows = (await db.query(`
+        SELECT id, first_name, last_name, bill_id, phone, is_active, created_at, last_login_at
+        FROM users
+        ORDER BY created_at DESC, id DESC
+      `)).rows;
+      return send(res, 200, rows.map(publicUser), { "Cache-Control": "no-store" });
+    }
+
+    if (req.method === "PATCH" && /^\/api\/admin\/users\/\d+$/.test(url.pathname)) {
+      const id = Number(url.pathname.split("/").pop());
+      const body = await readJson(req, 16_000);
+      if (typeof body.isActive !== "boolean") return send(res, 422, { error: "وضعیت کاربر نامعتبر است" });
+      const row = (await db.query(`
+        UPDATE users SET is_active = $1, updated_at = now()
+        WHERE id = $2
+        RETURNING id, first_name, last_name, bill_id, phone, is_active, created_at, last_login_at
+      `, [body.isActive, id])).rows[0];
+      if (!row) return send(res, 404, { error: "کاربر پیدا نشد" });
+      return send(res, 200, publicUser(row));
+    }
+
+    if (req.method === "DELETE" && /^\/api\/admin\/users\/\d+$/.test(url.pathname)) {
+      const id = Number(url.pathname.split("/").pop());
+      const row = (await db.query("DELETE FROM users WHERE id = $1 RETURNING id", [id])).rows[0];
+      if (!row) return send(res, 404, { error: "کاربر پیدا نشد" });
+      return send(res, 200, { ok: true });
     }
 
     if (req.method === "GET" && url.pathname === "/api/admin/regulations") {
@@ -744,6 +1052,24 @@ async function serveStatic(req, res, url) {
   if (url.pathname === "/admin") {
     res.writeHead(302, { Location: "/admin.html" });
     return res.end();
+  }
+
+  if (url.pathname === "/account") {
+    res.writeHead(302, { Location: "/account.html" });
+    return res.end();
+  }
+
+  if (["/account.html", "/account.js", "/account-styles.css"].includes(url.pathname)) {
+    const fullPath = safeStaticPath(ACCOUNT_DIR, url.pathname);
+    if (!fullPath) {
+      res.writeHead(403);
+      return res.end("Forbidden");
+    }
+    if (!existsSync(fullPath)) {
+      res.writeHead(404);
+      return res.end("Not found");
+    }
+    return await serveFile(res, fullPath, path.extname(fullPath) === ".html" ? { "Cache-Control": "no-store" } : {});
   }
 
   if (["/admin.html", "/admin.js", "/admin-styles.css"].includes(url.pathname)) {

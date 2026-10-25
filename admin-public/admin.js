@@ -3,6 +3,7 @@ const login = document.querySelector("#login");
 const dashboard = document.querySelector("#dashboard");
 const settingsForm = document.querySelector("#settingsForm");
 const rows = document.querySelector("#rows");
+const userRows = document.querySelector("#userRows");
 const chatRows = document.querySelector("#chatRows");
 const licensePreview = document.querySelector("#licensePreview");
 const knowledgeFile = document.querySelector("#knowledgeFile");
@@ -131,6 +132,25 @@ async function loadChats() {
   `).join("") : `<tr><td colspan="6">هنوز چتی ثبت نشده است.</td></tr>`;
 }
 
+async function loadUsers() {
+  const data = await json("/api/admin/users");
+  userRows.innerHTML = data.length ? data.map((user) => `
+    <tr>
+      <td>${fa.format(user.id)}</td>
+      <td>${escapeHtml(user.fullName)}</td>
+      <td dir="ltr">${escapeHtml(user.phone)}</td>
+      <td dir="ltr">${escapeHtml(user.billId)}</td>
+      <td>${new Date(user.createdAt).toLocaleString("fa-IR")}</td>
+      <td>${user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString("fa-IR") : "-"}</td>
+      <td><span class="pill ${user.isActive ? "active-user" : "inactive-user"}">${user.isActive ? "فعال" : "غیرفعال"}</span></td>
+      <td><div class="user-actions">
+        <button class="btn secondary small" type="button" data-toggle-user="${user.id}" data-user-active="${user.isActive}">${user.isActive ? "غیرفعال‌سازی" : "فعال‌سازی"}</button>
+        <button class="btn danger small" type="button" data-delete-user="${user.id}">حذف</button>
+      </div></td>
+    </tr>
+  `).join("") : '<tr><td colspan="8">هنوز کاربری عضو نشده است.</td></tr>';
+}
+
 function formatFileSize(value) {
   const bytes = Number(value || 0);
   if (bytes < 1024) return `${fa.format(bytes)} بایت`;
@@ -210,6 +230,7 @@ adminTabs.forEach((tab) => {
     try {
       if (tab.dataset.panel === "chatPanel") await loadChats();
       if (tab.dataset.panel === "regulationsPanel") await loadRegulations();
+      if (tab.dataset.panel === "usersPanel") await loadUsers();
     } catch (error) {
       showSafbaDialog(error.message);
     }
@@ -347,6 +368,49 @@ regulationsAdminList.addEventListener("click", async (event) => {
     showSafbaDialog("فایل با موفقیت حذف شد.");
   } catch (error) {
     button.disabled = false;
+    showSafbaDialog(error.message);
+  }
+});
+
+userRows.addEventListener("click", async (event) => {
+  const toggleButton = event.target.closest("[data-toggle-user]");
+  if (toggleButton) {
+    toggleButton.disabled = true;
+    try {
+      await json(`/api/admin/users/${toggleButton.dataset.toggleUser}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: toggleButton.dataset.userActive !== "true" }),
+      });
+      await loadUsers();
+      showSafbaDialog("وضعیت کاربر با موفقیت تغییر کرد.");
+    } catch (error) {
+      toggleButton.disabled = false;
+      showSafbaDialog(error.message);
+    }
+    return;
+  }
+
+  const deleteButton = event.target.closest("[data-delete-user]");
+  if (!deleteButton) return;
+  if (deleteButton.dataset.confirming !== "true") {
+    deleteButton.dataset.confirming = "true";
+    deleteButton.classList.add("confirming");
+    deleteButton.textContent = "تأیید حذف";
+    window.setTimeout(() => {
+      if (!deleteButton.isConnected) return;
+      deleteButton.dataset.confirming = "false";
+      deleteButton.classList.remove("confirming");
+      deleteButton.textContent = "حذف";
+    }, 4000);
+    return;
+  }
+  deleteButton.disabled = true;
+  try {
+    await json(`/api/admin/users/${deleteButton.dataset.deleteUser}`, { method: "DELETE" });
+    await loadUsers();
+    showSafbaDialog("کاربر با موفقیت حذف شد.");
+  } catch (error) {
+    deleteButton.disabled = false;
     showSafbaDialog(error.message);
   }
 });

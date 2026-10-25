@@ -406,6 +406,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--cyan); box-shado
 .admin-table th { color: var(--gold); font-size: 12px; }
 .table-wrap { overflow-x: auto; }
 .pill { display: inline-block; border-radius: 99px; padding: 4px 10px; background: rgba(61,214,232,.12); color: var(--cyan); font-size: 12px; }
+.pill.active-user { background: rgba(0,224,138,.12); color: var(--green); }
+.pill.inactive-user { background: rgba(255,77,109,.12); color: #ff9b9b; }
+.users-table { min-width: 980px; }
+.user-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.user-actions .btn { min-height: 34px; padding: 6px 10px; }
 
 .regulations-admin-form { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .admin-regulations-heading { margin-top: 20px; }

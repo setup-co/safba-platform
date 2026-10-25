@@ -24,6 +24,7 @@
     <section id="dashboard" style="display:none">
       <nav class="admin-tabs" aria-label="منوی پنل مدیریت">
         <button class="admin-tab active" type="button" data-panel="formsPanel">فرم‌های ثبت‌شده</button>
+        <button class="admin-tab" type="button" data-panel="usersPanel">مدیریت کاربران</button>
         <button class="admin-tab" type="button" data-panel="valuesPanel">ضرایب و مقادیر</button>
         <button class="admin-tab" type="button" data-panel="ragPanel">رگ سوالات و جواب‌ها</button>
         <button class="admin-tab" type="button" data-panel="licensePanel">مجوز و اعتبار</button>
@@ -37,6 +38,17 @@
           <table class="admin-table">
             <thead><tr><th>کد</th><th>تاریخ</th><th>نام</th><th>تماس</th><th>قبض</th><th>مصرف</th><th>صرفه‌جویی</th><th>نوع</th><th>وضعیت</th><th>یادداشت</th></tr></thead>
             <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card admin-panel" id="usersPanel">
+        <h2 class="section-title">مدیریت کاربران</h2>
+        <p class="hint">مشخصات اعضا، زمان عضویت و آخرین ورود در این بخش نمایش داده می‌شود.</p>
+        <div class="table-wrap">
+          <table class="admin-table users-table">
+            <thead><tr><th>کد</th><th>نام و نام خانوادگی</th><th>شماره همراه</th><th>شماره قبض</th><th>تاریخ عضویت</th><th>آخرین ورود</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+            <tbody id="userRows"></tbody>
           </table>
         </div>
       </div>

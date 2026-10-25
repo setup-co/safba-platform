@@ -14,6 +14,7 @@ COPY package*.json ./
 RUN npm install --omit=dev
 COPY server.js ./
 COPY admin-public ./admin-public
+COPY account-public ./account-public
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 RUN mkdir -p /app/data/uploads /app/download
 EXPOSE 3000
