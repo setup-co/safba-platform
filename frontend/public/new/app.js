@@ -2,25 +2,187 @@ import { createIcons, icons } from './icons.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const fa = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 });
-const digits = value => String(value ?? '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const digits = value => String(value ?? '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.');
 const number = value => Number(digits(value).replace(/[^\d.]/g, '')) || 0;
 function renderIcons(){ createIcons({ icons }); }
 function message(form, text, success = false){const el = $('.form-message', form); el.textContent = text; el.classList.toggle('success', success); el.hidden = false;}
-async function api(url, body){const res = await fetch(url, {method:body ? 'POST' : 'GET', cache:'no-store', headers:{'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})}); const data = await res.json(); if(!res.ok) throw new Error(data.error || 'ارتباط با سامانه برقرار نشد. دوباره تلاش کنید.'); return data;}
+async function api(url, body){
+  const fallback = 'ارتباط با سامانه برقرار نشد. دوباره تلاش کنید.';
+  let res;
+  try {
+    res = await fetch(url, {method:body ? 'POST' : 'GET', cache:'no-store', headers:{'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {})});
+  } catch { throw new Error(fallback); }
+  const data = await res.json().catch(()=>null);
+  if (!res.ok || data === null) throw new Error(data?.error || fallback);
+  return data;
+}
 function fieldValues(form){return Object.fromEntries([...new FormData(form)].filter(([,v])=>typeof v==='string').map(([key,value])=>[key,$(`[name="${key}"]`,form)?.hasAttribute('data-number') ? number(value) : value.trim()]));}
 $$('[data-digits]').forEach(input=>input.addEventListener('input',()=>{input.value=digits(input.value).replace(/\D/g,'');}));
 $$('[data-number]').forEach(input=>{input.addEventListener('input',()=>{const caret=input.selectionStart;const original=input.value;const count=digits(original.slice(0,caret)).replace(/[^\d.]/g,'').length;const raw=digits(original).replace(/[^\d.]/g,'').replace(/(\..*)\./g,'$1');const [whole,fraction]=raw.split('.');input.value=whole.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(fraction!==undefined?'.'+fraction:'');let pos=0,seen=0;while(pos<input.value.length&&seen<count){if(/[\d.]/.test(input.value[pos]))seen++;pos++;}input.setSelectionRange(pos,pos);});});
 const menu = $('#mobileNav'); const menuToggle = $('#menuToggle');
-function closeMenu(){menu.hidden=true;menuToggle.setAttribute('aria-expanded','false');}
-menuToggle.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuToggle.setAttribute('aria-expanded',String(!menu.hidden));});
+function setMenu(open){menu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'بستن منو':'باز کردن منو');}
+function closeMenu(){setMenu(false);}
+menuToggle.addEventListener('click',()=>setMenu(menu.hidden));
+menu.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();menuToggle.focus();}});
+matchMedia('(min-width: 901px)').addEventListener('change',closeMenu);
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!menuToggle.contains(e.target))closeMenu();});
 const titles={home:'خرید برق برای کسب‌وکار شما',calculator:'محاسبه صرفه‌جویی',services:'خدمات انرژی',about:'درباره ما',license:'مجوز و اعتبار',regulations:'قوانین و مقررات',contact:'مشاوره و ارتباط',solar:'نیروگاه خورشیدی'};
-function route(){const routeName=location.hash.slice(1).split('?')[0];const name=titles[routeName]?routeName:'home';$$('.view').forEach(el=>{el.hidden=el.id!==`view-${name}`;});$$('.desktop-nav a').forEach(el=>{el.classList.toggle('active',el.hash===`#${name}`);if(el.hash===`#${name}`)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});document.title=`سافبا | ${titles[name]}`;closeMenu();window.scrollTo({top:0,behavior:'instant'});if(name==='license')loadLicense();if(name==='regulations')loadRegulations();}
-window.addEventListener('hashchange',route);
+function route(focus = false){
+  const hash = location.hash.slice(1).split('?')[0];
+  if (hash === 'main') { $('#main').focus(); return; }
+  const name = Object.hasOwn(titles, hash) ? hash : 'home';
+  $$('.view').forEach(el => { el.hidden = el.id !== `view-${name}`; });
+  $$('.desktop-nav a, .mobile-nav a').forEach(el => {
+    const active = el.hash === `#${name}`;
+    el.classList.toggle('active', active);
+    if (active) el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  });
+  document.title = `سافبا | ${titles[name]}`;
+  closeMenu();
+  if (hash === 'estimate') $('#estimate').scrollIntoView();
+  else {
+    window.scrollTo({top:0,behavior:'instant'});
+    if (focus) $('#main').focus({preventScroll:true});
+  }
+  if (name === 'license') loadLicense();
+  if (name === 'regulations') loadRegulations();
+}
+window.addEventListener('hashchange',()=>route(true));
 api('/api/auth/me').then(data=>{if(data.authenticated)$('#accountName').textContent=data.user.fullName;}).catch(()=>{});
 let lastCalculation=null;
-$('#calculatorForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=$('[type=submit]',form);const values=fieldValues(form);if(values.consumptionKwh<=0||values.currentTotalRial<=0)return message(form,'مصرف ماهانه و بهای انرژی باید بزرگ‌تر از صفر باشند.');const split=(values.peakKwh||0)+(values.midKwh||0)+(values.lowKwh||0);if(split>0&&Math.abs(split-values.consumptionKwh)>.1)return message(form,'مجموع مصرف اوج، میان‌باری و کم‌باری باید با مصرف ماهانه برابر باشد.');button.disabled=true;$('#calcMessage').hidden=true;try{const result=await api('/api/calculate',values);if(!Number.isFinite(result.marketCost)||result.marketCost<=0)throw new Error('نرخ تأمین هنوز آماده نیست. برای برآورد با کارشناسان تماس بگیرید.');lastCalculation={values,result};renderResult(result);if(innerWidth<700)$('#resultPanel').scrollIntoView({behavior:'smooth',block:'start'});}catch(err){message(form,err.message);}finally{button.disabled=false;}});
-function renderResult(r){$('#emptyResult').hidden=true;const el=$('#resultContent');el.hidden=false;el.replaceChildren();const positive=r.saving>0;const top=document.createElement('div');top.innerHTML=`<span class="saving-label">${positive?'برآورد صرفه‌جویی ماهانه':'نتیجه مقایسه هزینه'}</span><strong class="saving-amount">${fa.format(Math.max(0,r.saving))} <small>ریال</small></strong><p>${positive?`${fa.format(r.savingPercent)}٪ کاهش در بهای انرژی`:'با نرخ فعلی، کاهش هزینه انرژی برآورد نشد.'}</p>`;el.append(top);const rows=document.createElement('div');rows.className='result-rows';[['بهای انرژی فعلی',r.currentCost],['برآورد خرید از گیتی‌فاز',r.marketCost],['برآورد صرفه‌جویی سالانه',Math.max(0,r.projections.twelveMonths)]].forEach(([label,value])=>{const row=document.createElement('div');row.className='result-row';const title=document.createElement('span');title.textContent=label;const amount=document.createElement('strong');amount.textContent=fa.format(value)+' ریال';row.append(title,amount);rows.append(row);});el.append(rows);const bars=document.createElement('div');bars.innerHTML='<span class="cost-label">هزینه فعلی</span><span class="cost-bar"></span><span class="cost-label">خرید از گیتی‌فاز</span><span class="cost-bar market"></span>';$('.cost-bar.market',bars).style.width=Math.min(100,r.marketCost/r.currentCost*100)+'%';el.append(bars);const note=document.createElement('p');note.className='result-disclaimer';note.textContent='این ارقام برآورد بهای انرژی هستند، نه کاهش کل قبض. برآورد سالانه با فرض مصرف و نرخ ثابت در ۱۲ ماه محاسبه شده است. شرایط نهایی پس از بررسی قبض و قرارداد تعیین می‌شود.';el.append(note);const link=document.createElement('a');link.className='button green';link.href='#contact';link.textContent='درخواست بررسی این برآورد';link.addEventListener('click',()=>{const form=$('#contactForm');for(const [key,value]of Object.entries(lastCalculation.values)){const input=form.elements.namedItem(key);if(input&&value)input.value=value;}form.elements.note.value='درخواست بررسی برآورد ماشین‌حساب سافبا';});el.append(link);}
+async function getEstimate(values){
+  if (![values.consumptionKwh,values.currentTotalRial].every(n=>Number.isFinite(n)&&n>0)) {
+    throw new Error('مصرف ماهانه و بهای انرژی باید بزرگ‌تر از صفر باشند.');
+  }
+  const result = await api('/api/calculate',values);
+  if (!Number.isFinite(result.marketCost)||result.marketCost<=0||!Number.isFinite(result.saving)) {
+    throw new Error('برآورد هزینه در دسترس نیست. با کارشناسان تماس بگیرید.');
+  }
+  return result;
+}
+
+const quick = $('#quickEstimate');
+const quickResult = $('.quick-result', quick);
+quick.addEventListener('input',()=>{
+  quickResult.hidden = true;
+  $('.form-message', quick).hidden = true;
+});
+quick.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button = $('button',quick);
+  const originalLabel = button.lastChild.textContent;
+  const values = fieldValues(quick);
+  quickResult.hidden = true;
+  $('.form-message',quick).hidden = true;
+  button.disabled = true;
+  button.lastChild.textContent = 'در حال مقایسه…';
+  const inputs = $$('input',quick);
+  inputs.forEach(input=>{input.readOnly=true;});
+  try {
+    const result = await getEstimate(values);
+    $('#quickLabel').textContent = 'تفاوت برآوردی بهای انرژی ماهانه';
+    $('#quickValue').textContent = result.saving === 0 ? 'بدون اختلاف' : `${fa.format(Math.abs(result.saving))} ریال ${result.saving>0?'کمتر':'بیشتر'}`;
+    quickResult.hidden = false;
+    $('a',quickResult).onclick = ()=>{
+      const detailed = $('#calculatorForm');
+      detailed.reset();
+      $('#calcMessage').hidden = true;
+      for (const field of ['consumptionKwh','currentTotalRial']) {
+        const target = detailed.elements[field];
+        target.value = quick.elements[field].value;
+      }
+      lastCalculation = {values,result};
+      renderResult(result);
+    };
+  } catch (error) {
+    message(quick,error.message);
+  } finally {
+    inputs.forEach(input=>{input.readOnly=false;});
+    button.disabled = false;
+    button.lastChild.textContent = originalLabel;
+  }
+});
+const calculator = $('#calculatorForm');
+function clearResult(){
+  lastCalculation = null;
+  $('#resultContent').hidden = true;
+  $('#emptyResult').hidden = false;
+  $('#calcMessage').hidden = true;
+}
+calculator.addEventListener('input',clearResult);
+calculator.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button = $('[type=submit]',calculator);
+  const values = fieldValues(calculator);
+  const split = values.peakKwh + values.midKwh + values.lowKwh;
+  clearResult();
+  if (split>0 && Math.abs(split-values.consumptionKwh)>.1) {
+    return message(calculator,'مجموع مصرف اوج، میان‌باری و کم‌باری باید با مصرف ماهانه برابر باشد.');
+  }
+  const visibleValues = JSON.stringify(values);
+  button.disabled = true;
+  try {
+    const result = await getEstimate(values);
+    if (JSON.stringify(fieldValues(calculator)) !== visibleValues) return;
+    lastCalculation = {values,result};
+    renderResult(result);
+    if (innerWidth<700 && location.hash==='#calculator') $('#resultPanel').scrollIntoView({block:'start'});
+  } catch (error) {
+    message(calculator,error.message);
+  } finally { button.disabled = false; }
+});
+
+function renderResult(r){
+  const el = $('#resultContent');
+  const direction = r.saving > 0 ? 'کمتر' : r.saving < 0 ? 'بیشتر' : '';
+  $('#emptyResult').hidden = true;
+  el.hidden = false;
+  el.innerHTML = `
+    <span class="saving-label">تفاوت برآوردی بهای انرژی ماهانه</span>
+    <strong class="saving-amount"></strong>
+    <p class="result-summary"></p>
+    <div class="result-rows"></div>
+    <p class="result-disclaimer">این ارقام فقط بهای انرژی را مقایسه می‌کنند، نه مبلغ کل قبض. برآورد سالانه بر فرض مصرف و نرخ ثابت است. مبلغ نهایی به بررسی قبض و شرایط قرارداد بستگی دارد.</p>
+    <a class="button green" href="#contact">درخواست بررسی این برآورد</a>`;
+  $('.saving-amount',el).textContent = direction ? `${fa.format(Math.abs(r.saving))} ریال ${direction}` : 'بدون اختلاف';
+  $('.result-summary',el).textContent = direction ? `حدود ${fa.format(Math.abs(r.savingPercent))}٪ ${direction} از هزینه فعلی انرژی` : 'هزینه فعلی و برآورد خرید یکسان‌اند.';
+  const rows = $('.result-rows',el);
+  const largest = Math.max(r.currentCost,r.marketCost);
+  for (const [label,value,barClass] of [
+    ['بهای انرژی فعلی',r.currentCost,''],
+    ['برآورد خرید از گیتی‌فاز',r.marketCost,'market'],
+    ['تفاوت برآوردی سالانه',Math.abs(r.saving*12),null],
+  ]) {
+    const row = document.createElement('div');
+    row.className = 'comparison-row';
+    const head = document.createElement('div');
+    head.className = 'result-row';
+    const title = document.createElement('span');
+    title.textContent = label;
+    const amount = document.createElement('strong');
+    amount.textContent = `${fa.format(value)} ریال${barClass === null && direction ? ' '+direction : ''}`;
+    head.append(title,amount);
+    row.append(head);
+    if (barClass !== null) {
+      const bar = document.createElement('span');
+      bar.className = `cost-bar ${barClass}`;
+      bar.style.inlineSize = `${100*value/largest}%`;
+      bar.setAttribute('aria-hidden','true');
+      row.append(bar);
+    }
+    rows.append(row);
+  }
+  $('a',el).addEventListener('click',()=>{
+    const form = $('#contactForm');
+    for (const [key,value] of Object.entries(lastCalculation.values)) {
+      const input = form.elements.namedItem(key);
+      if (input && value) input.value = value;
+    }
+    form.elements.note.value = 'درخواست بررسی برآورد ماشین‌حساب سافبا';
+  });
+}
 async function fileData(file){if(!file?.size)return null;if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type))throw new Error('فقط تصویر JPG، PNG، WebP یا فایل PDF قابل بارگذاری است.');if(file.size>10*1024*1024)throw new Error('حجم فایل نباید بیشتر از ۱۰ مگابایت باشد.');return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('خواندن فایل ممکن نشد.'));reader.readAsDataURL(file);});}
 ['contact','solar'].forEach(source=>{$(`#${source}Form`).addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=$('[type=submit]',form);button.disabled=true;try{const values=fieldValues(form);if(!/^09\d{9}$/.test(values.phone))throw new Error('شماره همراه ۱۱ رقمی را با ۰۹ وارد کنید.');const file=form.elements.billFile?.files[0];const data={...values,source,billImageDataUrl:await fileData(file)};if(source==='contact'&&(!values.consumptionKwh||!values.demandKw))throw new Error('مصرف ماهانه و قدرت قراردادی را وارد کنید.');const response=await api('/api/consultations',data);message(form,`درخواست شما با شماره پیگیری ${fa.format(response.id)} ثبت شد. کارشناسان برای بررسی با شما تماس می‌گیرند.`,true);form.reset();}catch(err){message(form,err.message);}finally{button.disabled=false;}});});
 async function loadLicense(){try{const settings=await api('/api/settings');$('#licenseDescription').textContent=settings.licenseDescription||'اطلاعات مجوز به‌زودی منتشر می‌شود.';const container=$('#licenseContent');container.replaceChildren();if(settings.licenseImagePath&&/^\/uploads\//.test(settings.licenseImagePath)){const link=document.createElement('a');link.href=settings.licenseImagePath;link.target='_blank';link.rel='noopener';const image=document.createElement('img');image.src=settings.licenseImagePath;image.alt='پروانه رسمی خرده‌فروشی برق شرکت گیتی‌فاز';link.append(image);container.append(link);}else container.textContent='تصویر مجوز در حال حاضر منتشر نشده است.';}catch{$('#licenseDescription').textContent='دریافت اطلاعات مجوز ممکن نشد. لطفاً دوباره تلاش کنید.';}}
@@ -34,4 +196,3 @@ $('#chatClose').addEventListener('click',closeChat);window.addEventListener('pop
 window.visualViewport?.addEventListener('resize',()=>{const viewport=window.visualViewport;if(!chat.open)return;const bottom=Math.max(0,innerHeight-viewport.height-viewport.offsetTop);chat.style.bottom=(bottom>100?bottom+12:75)+'px';chat.style.maxHeight=Math.max(180,viewport.height-35)+'px';scrollChat();});
 $('#chatForm').addEventListener('submit',async e=>{e.preventDefault();if(chatBusy)return;let value=chatInput.value.trim();if(!value)return;if(!chatSession){value=digits(value).replace(/\D/g,'');if(!/^09\d{9}$/.test(value)){bubble('شماره همراه ۱۱ رقمی را با ۰۹ وارد کنید.','bot');return;}}chatBusy=true;const button=$('button',e.currentTarget);button.disabled=true;try{if(!chatSession){const data=await api('/api/chat/start',{phone:value});chatSession=data.sessionId;bubble(data.message,'bot');chatInput.type='text';chatInput.inputMode='text';chatInput.removeAttribute('maxlength');chatInput.placeholder='سؤال خود را بنویسید…';}else{bubble(value,'user');chatInput.value='';const data=await api('/api/chat/message',{sessionId:chatSession,message:value});bubble(data.answer,'bot');}chatInput.value='';}catch(err){bubble(err.message,'bot');}finally{chatBusy=false;button.disabled=false;scrollChat();}});
 renderIcons();route();
-$$('a[href="/account.html"]').forEach(link=>{link.href='./account.html';});
