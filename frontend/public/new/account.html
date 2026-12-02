@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00624b">
+  <title>ورود و عضویت | سامانه سافبا</title>
+  <link rel="stylesheet" href="/account-styles.css">
+  <link rel="stylesheet" href="./account-theme.css">
+</head>
+<body>
+  <header class="account-header">
+    <a class="account-brand" href="./index.html" aria-label="بازگشت به سافبا">
+      <img class="brand-mark" src="./logo.png" alt="سافبا">
+      <span><strong>سامانه فروش برق ایران</strong><small>SAFBA.IR</small></span>
+    </a>
+    <a class="back-link" href="./index.html">بازگشت به سایت</a>
+  </header>
+
+  <main class="account-layout">
+    <section class="benefits" aria-labelledby="benefitsTitle">
+      <span class="eyebrow">حساب کاربری سافبا</span>
+      <h1 id="benefitsTitle">همراه بازار هوشمند انرژی باشید</h1>
+      <p>با عضویت در سامانه، خدمات و اطلاع‌رسانی‌های مرتبط با برق و انرژی را سریع‌تر و منظم‌تر دریافت می‌کنید.</p>
+      <ul>
+        <li><span>✓</span> اطلاع از جدیدترین خبرها، قوانین و مقررات حوزه انرژی</li>
+        <li><span>✓</span> بهره‌مندی از پیشنهادها و تخفیف‌های خرید برق گیتی‌فاز</li>
+        <li><span>✓</span> دسترسی آسان‌تر به درخواست‌ها و خدمات سامانه</li>
+        <li><span>✓</span> دریافت اطلاعیه‌های مهم متناسب با مشترک برق</li>
+      </ul>
+      <div class="trust-note">ورود و عضویت تنها با رمز یکبار مصرف انجام می‌شود و نیازی به نگهداری رمز ثابت ندارید.</div>
+    </section>
+
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div id="authLoading" class="account-state">در حال بررسی حساب کاربری...</div>
+
+      <div id="guestArea" hidden>
+        <div class="auth-heading">
+          <div><h2 id="authTitle">ورود یا عضویت</h2><p>با شماره موبایل خود ادامه دهید</p></div>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="ورود و عضویت">
+          <button class="auth-tab active" id="loginTab" type="button" role="tab" aria-selected="true">ورود</button>
+          <button class="auth-tab" id="registerTab" type="button" role="tab" aria-selected="false">عضویت</button>
+        </div>
+
+        <div id="requestStep">
+          <form id="loginForm">
+            <div class="field">
+              <label for="loginPhone">شماره موبایل</label>
+              <input id="loginPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09xxxxxxxxx" required>
+            </div>
+            <button class="primary-button" type="submit">دریافت رمز یکبار مصرف</button>
+            <p class="form-switch">هنوز عضو نیستید؟ <button type="button" data-show-register>عضویت در سافبا</button></p>
+          </form>
+
+          <form id="registerForm" hidden>
+            <div class="name-grid">
+              <div class="field"><label for="firstName">نام</label><input id="firstName" name="firstName" autocomplete="given-name" maxlength="80" required></div>
+              <div class="field"><label for="lastName">نام خانوادگی</label><input id="lastName" name="lastName" autocomplete="family-name" maxlength="80" required></div>
+            </div>
+            <div class="field">
+              <label for="billId">شماره قبض برق</label>
+              <input id="billId" name="billId" type="text" inputmode="numeric" maxlength="20" placeholder="شماره درج‌شده روی قبض" required>
+            </div>
+            <div class="field">
+              <label for="registerPhone">شماره همراه</label>
+              <input id="registerPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09xxxxxxxxx" required>
+            </div>
+            <button class="primary-button" type="submit">عضویت و دریافت رمز</button>
+            <p class="privacy-note">با عضویت، صحت اطلاعات واردشده و دریافت پیامک‌های ضروری حساب را تأیید می‌کنید.</p>
+          </form>
+        </div>
+
+        <form id="otpStep" hidden>
+          <button class="text-button" id="otpBack" type="button">بازگشت و اصلاح شماره</button>
+          <div class="otp-heading"><h3>تأیید شماره موبایل</h3><p id="otpDescription"></p></div>
+          <div class="field">
+            <label for="otpCode">رمز یکبار مصرف پنج‌رقمی</label>
+            <input class="otp-input" id="otpCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="5" placeholder="_ _ _ _ _" required>
+          </div>
+          <button class="primary-button" type="submit">تأیید و ادامه</button>
+          <button class="secondary-button" id="resendOtp" type="button" disabled>ارسال مجدد کد <span id="resendTimer">(۶۰ ثانیه)</span></button>
+        </form>
+
+        <div id="authMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div id="userArea" hidden>
+        <div class="profile-head"><span>✓</span><div><small>حساب فعال</small><h2 id="profileName"></h2></div></div>
+        <dl class="profile-details">
+          <div><dt>شماره موبایل</dt><dd id="profilePhone" dir="ltr"></dd></div>
+          <div><dt>شماره قبض برق</dt><dd id="profileBill" dir="ltr"></dd></div>
+          <div><dt>تاریخ عضویت</dt><dd id="profileCreated"></dd></div>
+        </dl>
+        <a class="primary-button link-button" href="./index.html">بازگشت به سافبا</a>
+        <button class="secondary-button" id="userLogout" type="button">خروج از حساب کاربری</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/account.js"></script>
+</body>
+</html>

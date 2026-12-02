@@ -578,6 +578,28 @@ async function saveBase64Image(dataUrl) {
   return `/uploads/${fileName}`;
 }
 
+async function saveBillFile(dataUrl) {
+  if (!dataUrl) return null;
+  const match = String(dataUrl).match(/^data:(image\/(?:jpeg|jpg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/=\r\n]+)$/);
+  if (!match) throw Object.assign(new Error("فقط تصویر JPG، PNG، WebP یا فایل PDF قابل بارگذاری است"), { status: 422 });
+  const buffer = Buffer.from(match[2], "base64");
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024) {
+    throw Object.assign(new Error("فایل باید غیرخالی و حداکثر ۱۰ مگابایت باشد"), { status: 413 });
+  }
+  const signatures = {
+    "application/pdf": buffer.subarray(0, 5).toString() === "%PDF-",
+    "image/png": buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])),
+    "image/jpeg": buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255,
+    "image/jpg": buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255,
+    "image/webp": buffer.subarray(0,4).toString() === "RIFF" && buffer.subarray(8,12).toString() === "WEBP",
+  };
+  if (!signatures[match[1]]) throw Object.assign(new Error("محتوای فایل با فرمت اعلام‌شده مطابقت ندارد"), { status: 422 });
+  const extension = match[1] === "application/pdf" ? "pdf" : match[1].includes("png") ? "png" : match[1].includes("webp") ? "webp" : "jpg";
+  const filename = `bill-${Date.now()}-${crypto.randomBytes(12).toString("hex")}.${extension}`;
+  await writeFile(path.join(UPLOAD_DIR, filename), buffer);
+  return `/uploads/${filename}`;
+}
+
 async function clearUploadedImage(publicPath) {
   if (!publicPath || typeof publicPath !== "string" || !publicPath.startsWith("/uploads/")) return;
   const fileName = path.basename(publicPath);
@@ -680,7 +702,7 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/consultations") {
-    const body = await readJson(req);
+    const body = await readJson(req, 15 * 1024 * 1024);
     const isBlank = (value) => value === undefined || value === null || String(value).trim() === "";
     const isContactRequest = body.source === "contact";
     const isSolarRequest = body.source === "solar";
@@ -709,7 +731,7 @@ async function handleApi(req, res, url) {
       voltage: body.voltage || (isContactRequest || isSolarRequest ? "unknown" : "med"),
     };
     const result = calculate(normalized, await settings());
-    const billImagePath = await saveBase64Image(body.billImageDataUrl);
+    const billImagePath = await saveBillFile(body.billImageDataUrl);
     const note = [
       isContactRequest ? "درخواست مشاوره از صفحه تماس با ما" : "",
       isSolarRequest ? "درخواست احداث نیروگاه خورشیدی" : "",
@@ -1162,6 +1184,11 @@ async function serveStatic(req, res, url) {
       return res.end("Not found");
     }
     return await serveFile(res, fullPath);
+  }
+
+  if (url.pathname === "/new" || url.pathname === "/new/") {
+    res.writeHead(302, { Location: "/new/index.html" });
+    return res.end();
   }
 
   const requested = url.pathname === "/" ? "/index.html" : url.pathname;

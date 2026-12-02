@@ -23,6 +23,10 @@ export default defineConfig({
   server: {
     port,
     host: '0.0.0.0',
+    proxy: Object.fromEntries(['/api', '/uploads', '/account.html', '/account.js', '/account-styles.css'].map(route => [route, {
+      target: process.env.API_PROXY_TARGET || 'https://safba.ir',
+      changeOrigin: true,
+    }])),
   },
   preview: {
     port,
