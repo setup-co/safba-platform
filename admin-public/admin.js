@@ -102,18 +102,18 @@ async function loadRows() {
     <tr>
       <td>${fa.format(item.id)}</td>
       <td>${new Date(item.created_at).toLocaleString("fa-IR")}</td>
-      <td>${item.contact_name || "-"}</td>
-      <td dir="ltr">${item.phone}</td>
-      <td dir="ltr">${item.bill_id || "-"}</td>
+      <td>${escapeHtml(item.contact_name || "-")}</td>
+      <td dir="ltr">${escapeHtml(item.phone)}</td>
+      <td dir="ltr">${escapeHtml(item.bill_id || "-")}</td>
       <td>${fa.format(item.consumption_kwh)} kWh</td>
-      <td><span class="pill">${fa.format(Math.round(item.calculation.saving))} ریال</span></td>
-      <td>${item.source === "solar" ? "خورشیدی" : item.source === "contact" ? "مشاوره" : "محاسبه"}</td>
+      <td>${item.source === "landing" ? "—" : `<span class="pill">${fa.format(Math.round(item.calculation.saving))} ریال</span>`}</td>
+      <td>${item.source === "solar" ? "خورشیدی" : ["contact", "landing"].includes(item.source) ? "مشاوره" : "محاسبه"}</td>
       <td>
         <select data-id="${item.id}" class="status">
           ${["new","called","contracting","closed"].map((status) => `<option ${item.status === status ? "selected" : ""}>${status}</option>`).join("")}
         </select>
       </td>
-      <td><textarea data-id="${item.id}" class="note">${item.note || ""}</textarea></td>
+      <td><textarea data-id="${item.id}" class="note">${escapeHtml(item.note || "")}</textarea></td>
     </tr>
   `).join("");
 }

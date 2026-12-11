@@ -702,12 +702,21 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === "POST" && url.pathname === "/api/consultations") {
-    const body = await readJson(req, 15 * 1024 * 1024);
+    let body = await readJson(req, 15 * 1024 * 1024);
     const isBlank = (value) => value === undefined || value === null || String(value).trim() === "";
     const isContactRequest = body.source === "contact";
     const isSolarRequest = body.source === "solar";
+    const isLandingRequest = body.source === "landing";
 
-    if (isSolarRequest) {
+    if (isLandingRequest) {
+      const { contactName, company = "", note = "" } = body;
+      const phone = typeof body.phone === "string" && normalizeIranMobile(body.phone);
+      if (!phone || typeof contactName !== "string" || contactName.trim().length < 2 || contactName.length > 160 ||
+          typeof company !== "string" || company.length > 160 || typeof note !== "string" || note.length > 2000) {
+        return send(res, 422, { error: "نام و شماره موبایل معتبر و توضیحات کوتاه وارد کنید" });
+      }
+      body = { source: "landing", contactName: contactName.trim(), phone, company: company.trim(), note: note.trim() };
+    } else if (isSolarRequest) {
       if (isBlank(body.contactName) || isBlank(body.phone)) {
         return send(res, 422, { error: "نام و شماره تماس برای درخواست نیروگاه خورشیدی الزامی است" });
       }
@@ -727,13 +736,15 @@ async function handleApi(req, res, url) {
       ...body,
       currentTotalRial: Number(body.currentTotalRial || 0),
       effectiveRate: Number(body.effectiveRate || 0),
-      subscriberType: body.subscriberType || (isSolarRequest ? "solar" : isContactRequest ? "consultation" : "industrial"),
-      voltage: body.voltage || (isContactRequest || isSolarRequest ? "unknown" : "med"),
+      subscriberType: body.subscriberType || (isSolarRequest ? "solar" : isContactRequest || isLandingRequest ? "consultation" : "industrial"),
+      voltage: body.voltage || (isContactRequest || isSolarRequest || isLandingRequest ? "unknown" : "med"),
     };
     const result = calculate(normalized, await settings());
     const billImagePath = await saveBillFile(body.billImageDataUrl);
     const note = [
       isContactRequest ? "درخواست مشاوره از صفحه تماس با ما" : "",
+      isLandingRequest ? "درخواست مشاوره از صفحه جدید سافبا" : "",
+      isLandingRequest && body.company ? `نام کسب‌وکار: ${body.company}` : "",
       isSolarRequest ? "درخواست احداث نیروگاه خورشیدی" : "",
       isSolarRequest && body.city ? `شهر/استان: ${body.city}` : "",
       isSolarRequest && body.requestedCapacityKwp ? `ظرفیت درخواستی: ${body.requestedCapacityKwp} kWp` : "",

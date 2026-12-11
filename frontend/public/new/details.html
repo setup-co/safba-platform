@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122520">
+  <meta name="description" content="برق کسب‌وکار خود را از گیتی‌فاز تهیه کنید. با سافبا هزینه تأمین برق را مقایسه کنید، صرفه‌جویی را برآورد کنید و مشاوره تخصصی بگیرید.">
+  <title>سافبا | خرید برق برای کسب‌وکار شما</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./editorial.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="header">
+  <a class="brand" href="#home" aria-label="سافبا، صفحه اصلی"><img src="./logo.png" alt="نشان سافبا" width="48" height="48"><span><strong>سافبا</strong><small>سامانه فروش برق ایران</small></span></a>
+  <nav class="desktop-nav" aria-label="منوی اصلی"><a href="#home">خانه</a><a href="#services">خدمات ما</a><a href="#calculator">محاسبه صرفه‌جویی</a><a href="#regulations">قوانین و مقررات</a><a href="#about">درباره ما</a><a href="#contact">ارتباط با ما</a></nav>
+  <div class="header-actions"><a class="account-link" href="./account.html"><i data-lucide="user-round"></i><span id="accountName">ورود / عضویت</span></a><button class="menu-button icon-button" id="menuToggle" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobileNav"><i data-lucide="menu"></i></button></div>
+<nav class="mobile-nav" id="mobileNav" aria-label="منوی موبایل" hidden><a href="#home">خانه</a><a href="#services">خدمات ما</a><a href="#calculator">محاسبه صرفه‌جویی</a><a href="#regulations">قوانین و مقررات</a><a href="#about">درباره ما</a><a href="#license">مجوز و اعتبار</a><a href="#solar">نیروگاه خورشیدی</a><a href="#contact">ارتباط با ما</a></nav>
+</header>
+<main id="main" tabindex="-1">
+<div class="view" id="view-home">
+  <section class="hero">
+    <picture class="hero-picture">
+      <source media="(max-width: 600px)" srcset="./grid-dawn-mobile.webp">
+      <img class="hero-image" src="./grid-dawn.webp" width="1914" height="822" alt="" fetchpriority="high">
+    </picture>
+    <div class="hero-shade"></div>
+    <div class="hero-inner content">
+      <p class="eyebrow light"><i data-lucide="zap"></i>خرده‌فروشی برق گیتی‌فاز</p>
+      <h1>خرید برق برای<br>کسب‌وکار شما</h1>
+      <p class="hero-copy">برق موردنیاز کسب‌وکارتان را از سافبا بخرید. با اطلاعات قبض فعلی بررسی کنید که خرید از بازار چقدر می‌تواند هزینه انرژی شما را کاهش دهد.</p>
+      <div class="actions"><a class="button yellow" href="#estimate"><i data-lucide="calculator"></i>برآورد صرفه‌جویی</a><a class="button hero-secondary" href="#contact">گفت‌وگو با کارشناس</a></div>
+    </div>
+    <div class="hero-rail content">
+      <div><i data-lucide="building-2"></i><span>برای مشترکان تجاری و صنعتی</span></div>
+      <div><i data-lucide="plug-zap"></i><span>بدون تغییر شبکه توزیع برق</span></div>
+      <a href="#license"><i data-lucide="badge-check"></i><span>پروانه خرده‌فروشی وزارت نیرو</span></a>
+    </div>
+  </section>
+  <section class="estimate-band" id="estimate" aria-labelledby="estimateTitle">
+    <div class="content estimate-layout">
+      <div class="estimate-intro"><p class="eyebrow"><i data-lucide="receipt-text"></i>برآورد اولیه قبض</p><h2 id="estimateTitle">خرید از سافبا چقدر <br>به‌صرفه است؟</h2><p>مصرف ماهانه و بهای انرژی پشتیبانی‌شده را از آخرین قبض وارد کنید.</p><a class="text-link" href="#calculator">ماشین‌حساب کامل</a></div>
+      <form class="estimate-form" id="quickEstimate">
+        <div class="estimate-fields">
+          <label class="field">مصرف ماهانه<div class="input-unit"><input name="consumptionKwh" inputmode="decimal" data-number maxlength="19" required placeholder="مثلاً ۲۰٬۰۰۰"><span>kWh</span></div></label>
+          <label class="field">بهای انرژی پشتیبانی‌شده<div class="input-unit"><input name="currentTotalRial" inputmode="decimal" data-number maxlength="19" required placeholder="مبلغ درج‌شده در قبض"><span>ریال</span></div></label>
+        </div>
+        <div class="estimate-action"><button type="submit" class="button green"><i data-lucide="calculator"></i>مقایسه هزینه</button><small>بدون ورود یا شماره تماس</small></div>
+        <p class="form-message" role="status" hidden></p>
+        <div class="quick-result" aria-live="polite" hidden>
+          <div><small id="quickLabel"></small><strong id="quickValue"></strong></div>
+          <a class="text-link" href="#calculator">دیدن جزئیات مقایسه</a>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="section content supply-section">
+    <div><p class="eyebrow">تأمین برق چگونه کار می‌کند؟</p><h2>شبکه همان است.<br>فروشنده را شما انتخاب می‌کنید.</h2><p>کسب‌وکارهای واجد شرایط می‌توانند برق موردنیازشان را از گیتی‌فاز بخرند. برق همچنان از شبکه توزیع فعلی به محل شما می‌رسد؛ قرارداد خرید انرژی و نحوه قیمت‌گذاری آن فرق می‌کند.</p><a class="text-link" href="#about">درباره سافبا و گیتی‌فاز</a></div>
+    <ol class="supply-flow" aria-label="مسیر تأمین برق از سافبا">
+      <li><i data-lucide="zap"></i><div><strong>گیتی‌فاز</strong><small>فروشنده انرژی</small></div></li>
+      <li><i data-lucide="plug-zap"></i><div><strong>شبکه توزیع</strong><small>بدون تغییر انشعاب</small></div></li>
+      <li><i data-lucide="building-2"></i><div><strong>کسب‌وکار شما</strong><small>مصرف‌کننده برق</small></div></li>
+    </ol>
+  </section>
+  <section class="energy-services"><div class="content section service-layout">
+    <div><p class="eyebrow">خدمات انرژی گیتی‌فاز</p><h2>فراتر از خرید برق</h2><p>از بررسی قبض تا تأمین انرژی پاک و خدمات گواهی.</p></div>
+    <div class="service-directory">
+      <a href="#calculator"><i data-lucide="zap"></i><div><h3>تأمین برق تجاری و صنعتی</h3><p>مقایسه بهای انرژی و بررسی شرایط خرید</p></div><i data-lucide="chevron-down"></i></a>
+      <a href="#solar"><i data-lucide="sun"></i><div><h3>نیروگاه خورشیدی</h3><p>درخواست بررسی محل، ظرفیت و امکان احداث</p></div><i data-lucide="chevron-down"></i></a>
+      <a href="#services"><i data-lucide="files"></i><div><h3>گواهی‌های انرژی</h3><p>گواهی صرفه‌جویی و گواهی ظرفیت</p></div><i data-lucide="chevron-down"></i></a>
+    </div>
+  </div></section>
+  <section class="section content faq-layout"><div><p class="eyebrow">پرسش‌های متداول</p><h2>قبل از خرید برق<br>چه باید بدانید؟</h2><p>پرسش دیگری دارید؟ با کارشناسان سافبا صحبت کنید.</p><a class="text-link" href="#contact">ارتباط با سافبا</a></div><div class="faq-list">
+    <details><summary>آیا با خرید از شما، شرکت توزیع تغییر می‌کند؟<i data-lucide="plus"></i></summary><p>خیر. خرید برق از خرده‌فروش، مسیری قانونی برای تأمین انرژی است و جایگزین شبکه و خدمات شرکت توزیع نمی‌شود.</p></details>
+    <details><summary>چقدر از هزینه برق من کم می‌شود؟<i data-lucide="plus"></i></summary><p>مبلغ به میزان مصرف، تعرفه، شرایط قبض و نرخ تأمین بستگی دارد. ماشین‌حساب یک برآورد اولیه ارائه می‌کند؛ پیشنهاد نهایی پس از بررسی کارشناسی اعلام می‌شود.</p></details>
+    <details><summary>این خدمات برای چه کسب‌وکارهایی مناسب است؟<i data-lucide="plus"></i></summary><p>مشترکان تجاری، صنعتی و سایر مشترکان واجد شرایط می‌توانند درخواست بررسی ثبت کنند. امکان خرید و شرایط قرارداد با توجه به مشخصات انشعاب تعیین می‌شود.</p></details>
+    <details><summary>برای شروع چه مدارکی نیاز دارم؟<i data-lucide="plus"></i></summary><p>برای برآورد اولیه، اطلاعات آخرین قبض برق کافی است. در ادامه کارشناس مدارک موردنیاز برای بررسی و انعقاد قرارداد را به شما اعلام می‌کند.</p></details>
+  </div></section>
+  <section class="license-band"><div class="content"><i data-lucide="shield-check"></i><div><h3>پروانه رسمی خرده‌فروشی برق</h3><p>صادرشده از وزارت نیرو برای شرکت خدمات فنی و مهندسی گیتی‌فاز.</p></div><a class="button outline" href="#license">مشاهده مجوز</a></div></section>
+</div>
+<section class="view content page section" id="view-calculator" hidden>
+  <div class="page-heading"><p class="eyebrow">ابتدا مقایسه، بعد تصمیم</p><h1>ماشین‌حساب صرفه‌جویی برق</h1><p>اطلاعات قبض را وارد کنید تا هزینه خرید انرژی از گیتی‌فاز را با هزینه فعلی مقایسه کنیم.</p></div>
+  <div class="calculator-layout"><form id="calculatorForm" class="form-panel"><div class="panel-heading"><i data-lucide="receipt-text"></i><h2>اطلاعات قبض شما</h2><span>مبالغ به ریال</span></div><div class="field-grid">
+    <label class="field">نوع مشترک<select name="subscriberType"><option value="commercial">تجاری</option><option value="industrial">صنعتی</option><option value="agricultural">کشاورزی</option><option value="government">دولتی / اداری</option><option value="hospital">درمانی</option><option value="other">سایر</option></select></label>
+    <label class="field">سطح ولتاژ<select name="voltage"><option value="low">فشار ضعیف</option><option value="med">فشار متوسط</option><option value="high">فشار قوی</option></select></label>
+    <label class="field">مصرف ماهانه <em>*</em><div class="input-unit"><input name="consumptionKwh" inputmode="decimal" data-number required placeholder="مثلاً ۲۰٬۰۰۰"><span>kWh</span></div><small>مصرف کل انرژی در قبض</small></label>
+    <label class="field">بهای انرژی پشتیبانی‌شده <em>*</em><div class="input-unit"><input name="currentTotalRial" inputmode="decimal" data-number required placeholder="مبلغ درج‌شده در قبض"><span>ریال</span></div><small>فقط مبلغ این ردیف، نه کل مبلغ پرداختی قبض</small></label>
+  </div><details class="advanced"><summary>جزئیات بیشتر قبض (اختیاری)<i data-lucide="chevron-down"></i></summary><div class="field-grid"><label class="field">مصرف ساعات اوج<input name="peakKwh" inputmode="decimal" data-number placeholder="کیلووات‌ساعت"></label><label class="field">مصرف میان‌باری<input name="midKwh" inputmode="decimal" data-number placeholder="کیلووات‌ساعت"></label><label class="field">مصرف کم‌باری<input name="lowKwh" inputmode="decimal" data-number placeholder="کیلووات‌ساعت"></label><label class="field">نرخ انرژی پشتیبانی‌شده<input name="effectiveRate" inputmode="decimal" data-number placeholder="ریال بر کیلووات‌ساعت"></label><label class="field">قدرت قراردادی<input name="demandKw" inputmode="decimal" data-number placeholder="کیلووات"></label><label class="field">شناسه قبض<input name="billId" inputmode="numeric" data-digits maxlength="20" placeholder="شناسه درج‌شده در قبض"></label></div></details><div class="form-note"><i data-lucide="info"></i><p>محاسبه فقط مربوط به بهای انرژی است. مالیات، عوارض و سایر اجزای قبض در این مقایسه لحاظ نمی‌شوند.</p></div><button class="button green" type="submit"><i data-lucide="calculator"></i>محاسبه و مقایسه هزینه</button><p class="form-message" id="calcMessage" role="status" hidden></p></form>
+  <aside class="result-panel" id="resultPanel" aria-live="polite"><div id="emptyResult"><i data-lucide="chart-no-axes-combined"></i><h2>صرفه‌جویی شما چقدر است؟</h2><p>دو عدد از قبض کافی است تا تصویر روشن‌تری از هزینه تأمین برق خود داشته باشید.</p><div class="empty-rule"></div><span>محاسبه رایگان، بدون نیاز به عضویت</span></div><div id="resultContent" hidden></div></aside></div>
+</section>
+<section class="view content page section" id="view-services" hidden><div class="page-heading"><p class="eyebrow">راهکارهای گیتی‌فاز</p><h1>خدمات تأمین و مدیریت انرژی</h1><p>از بررسی اولین قبض تا انتخاب مسیر تأمین برق، همراه کسب‌وکار شما هستیم.</p></div><div class="service-grid full-services"><article class="service"><i data-lucide="zap"></i><h2>خرید و تأمین برق</h2><p>بررسی شرایط مصرف و پیشنهاد تأمین برق از بورس انرژی و قراردادهای دوجانبه، متناسب با وضعیت مشترک.</p><a class="text-link" href="#calculator">محاسبه صرفه‌جویی</a></article><article class="service"><i data-lucide="leaf"></i><h2>تأمین برق تجدیدپذیر</h2><p>بررسی تأمین انرژی از تابلوی سبز بورس انرژی و الزامات مرتبط با ماده ۱۶ برای مشترکان مشمول.</p><a class="text-link" href="#contact">درخواست بررسی</a></article><article class="service"><i data-lucide="sun"></i><h2>نیروگاه خورشیدی</h2><p>ثبت و بررسی درخواست احداث نیروگاه خورشیدی با توجه به موقعیت، ظرفیت و مشخصات محل.</p><a class="text-link" href="#solar">ثبت درخواست</a></article><article class="service"><i data-lucide="award"></i><h2>گواهی صرفه‌جویی</h2><p>ارائه خدمات مرتبط با گواهی صرفه‌جویی انرژی و بررسی شرایط دریافت و استفاده از آن.</p><a class="text-link" href="#contact">مشاوره تخصصی</a></article><article class="service"><i data-lucide="file-badge"></i><h2>گواهی ظرفیت</h2><p>ارائه خدمات گواهی ظرفیت و بررسی نیاز مشترک در چارچوب ضوابط حوزه برق.</p><a class="text-link" href="#contact">مشاوره تخصصی</a></article><article class="service"><i data-lucide="headset"></i><h2>مشاوره تخصصی انرژی</h2><p>تحلیل اطلاعات قبض، بررسی مسیرهای تأمین و پاسخ به پرسش‌های پیش از خرید برق.</p><a class="text-link" href="#contact">ارتباط با کارشناس</a></article></div></section>
+<section class="view content page section" id="view-about" hidden><div class="page-heading"><p class="eyebrow">آشنایی با سافبا</p><h1>انتخاب آگاهانه در بازار برق</h1></div><div class="editorial"><img src="/hero-power-grid-wide.jpg" alt="شبکه انتقال انرژی برق" loading="lazy"><div><h2>سامانه فروش برق ایران</h2><p>سافبا، سامانه فروش برق ایران و زیرمجموعه شرکت خدمات فنی و مهندسی <a href="https://www.gitifaz.com" target="_blank" rel="noopener">گیتی‌فاز</a> است. هدف این سامانه، ساده‌کردن مسیر بررسی هزینه و خرید برق برای مشترکان تجاری، صنعتی و سایر مشترکان واجد شرایط است.</p><p>ما با بررسی الگوی مصرف، امکان تأمین برق از بازار را ارزیابی می‌کنیم تا شما پیش از انعقاد قرارداد، تصویر روشن‌تری از هزینه‌ها و شرایط خرید داشته باشید.</p><p>فعالیت مجموعه با پشتوانه <a href="#license">پروانه رسمی خرده‌فروشی برق وزارت نیرو</a> انجام می‌شود. برای آشنایی با <a href="https://www.gitifaz.com" target="_blank" rel="noopener">گروه توسعه انرژی گیتی نورد</a> به وب‌سایت مجموعه مراجعه کنید.</p><a class="button green" href="#contact">گفت‌وگو با کارشناسان</a></div></div></section>
+<section class="view content page section" id="view-license" hidden><div class="page-heading"><p class="eyebrow">شفافیت و اعتماد</p><h1>مجوز و اعتبار</h1><p id="licenseDescription">در حال دریافت اطلاعات مجوز…</p></div><div id="licenseContent" class="license-content"></div></section>
+<section class="view content page section" id="view-regulations" hidden><div class="page-heading"><p class="eyebrow">دانستنی‌های بازار انرژی</p><h1>قوانین و مقررات</h1><p>اسناد و بخشنامه‌های منتشرشده توسط سافبا را مطالعه و دانلود کنید.</p></div><div id="regulationsList" class="documents" aria-live="polite"></div></section>
+<section class="view content page section" id="view-contact" hidden><div class="page-heading"><p class="eyebrow">قدم بعدی را با هم برداریم</p><h1>مشاوره برای خرید برق</h1><p>اطلاعات مصرفتان را بفرستید تا کارشناسان گیتی‌فاز شرایط تأمین برق شما را بررسی کنند.</p></div><div class="contact-layout"><form id="contactForm" class="form-panel"><h2>درخواست بررسی قبض</h2><div class="field-grid"><label class="field">نام و نام خانوادگی<input name="contactName" autocomplete="name"></label><label class="field">شماره همراه <em>*</em><input name="phone" type="tel" inputmode="numeric" data-digits maxlength="11" pattern="09[0-9]{9}" autocomplete="tel" required placeholder="09xxxxxxxxx" dir="ltr"></label><label class="field">شناسه قبض <em>*</em><input name="billId" inputmode="numeric" data-digits required></label><label class="field">قدرت قراردادی <em>*</em><input name="demandKw" inputmode="decimal" data-number required placeholder="کیلووات"></label><label class="field">مصرف ماهانه <em>*</em><input name="consumptionKwh" inputmode="decimal" data-number required placeholder="کیلووات‌ساعت"></label><label class="field">تصویر یا PDF قبض<input type="file" name="billFile" accept="image/jpeg,image/png,image/webp,application/pdf"><small>حداکثر ۱۰ مگابایت</small></label></div><label class="field">توضیحات<textarea name="note" rows="3" placeholder="چه موضوعی را بررسی کنیم؟"></textarea></label><button class="button green" type="submit">ثبت درخواست مشاوره</button><p class="form-message" role="status" hidden></p></form><aside class="contact-info"><i data-lucide="headset"></i><h2>مستقیم با ما صحبت کنید</h2><a class="phone" href="tel:+982188385634" dir="ltr">۰۲۱ ـ ۸۸۳۸۵۶۳۴</a><p>شنبه تا چهارشنبه، ساعت ۸ تا ۱۶</p><hr><h3>مراجعه به دفتر</h3><p>پیش از مراجعه، برای هماهنگی با دفتر تماس بگیرید.</p><a class="text-link" href="geo:35.772351,51.360707?q=35.772351,51.360707">مشاهده روی نقشه<i data-lucide="map-pin"></i></a><a class="text-link" href="https://www.google.com/maps/search/?api=1&query=35.772351,51.360707" target="_blank" rel="noopener">باز کردن نقشه در مرورگر</a></aside></div></section>
+<section class="view content page section" id="view-solar" hidden><div class="page-heading"><p class="eyebrow">فرصت‌های انرژی پاک</p><h1>درخواست احداث نیروگاه خورشیدی</h1><p>مشخصات اولیه را ثبت کنید؛ کارشناسان برای بررسی امکان‌سنجی با شما تماس می‌گیرند.</p></div><form id="solarForm" class="form-panel narrow"><div class="field-grid"><label class="field">نام و نام خانوادگی <em>*</em><input name="contactName" required></label><label class="field">شماره همراه <em>*</em><input type="tel" name="phone" data-digits inputmode="numeric" pattern="09[0-9]{9}" maxlength="11" required dir="ltr"></label><label class="field">شهر / استان<input name="city"></label><label class="field">ظرفیت موردنظر<input name="requestedCapacityKwp" inputmode="decimal" data-number placeholder="کیلووات"></label></div><label class="field">مشخصات محل و توضیحات<textarea name="note" rows="4"></textarea></label><button class="button green" type="submit">ثبت درخواست بررسی</button><p class="form-message" role="status" hidden></p></form></section>
+</main>
+<footer>
+  <div class="content footer-grid">
+    <div><a class="footer-brand" href="#home">سافبا<span>سامانه فروش برق ایران</span></a><p>تأمین برق کسب‌وکارها<br>زیرمجموعه شرکت خدمات فنی و مهندسی گیتی‌فاز</p></div>
+    <div><h3>خدمات</h3><a href="#calculator">محاسبه صرفه‌جویی</a><a href="#contact">درخواست مشاوره</a><a href="#solar">نیروگاه خورشیدی</a></div>
+    <div><h3>درباره مجموعه</h3><a href="#about">درباره سافبا</a><a href="#license">مجوز و اعتبار</a><a href="#regulations">قوانین و مقررات</a></div>
+    <div><h3>ارتباط با ما</h3><a href="tel:+982188385634"><bdi dir="ltr">۰۲۱–۸۸۳۸۵۶۳۴</bdi></a><p>شنبه تا چهارشنبه، ۸ تا ۱۶</p><a href="./account.html">ورود / عضویت</a></div>
+  </div>
+  <div class="footer-bottom content"><span>تمامی حقوق متعلق به سامانه سافبا است.</span><a href="/">نسخه قبلی سایت</a></div>
+</footer>
+<button id="chatLauncher" class="chat-launcher" aria-label="گفت‌وگو با دستیار سافبا"><i data-lucide="messages-square"></i><span>سؤالی دارید؟</span></button>
+<dialog id="chatDialog" class="chat-dialog"><div class="chat-header"><div><strong>دستیار سافبا</strong><span>پاسخ به پرسش‌های حوزه برق و خدمات ما</span></div><button class="icon-button" id="chatClose" aria-label="بستن گفت‌وگو"><i data-lucide="x"></i></button></div><div class="chat-messages" id="chatMessages" role="log" aria-live="polite"><p class="bubble bot">سلام، به سافبا خوش آمدید. برای شروع گفت‌وگو شماره موبایلتان را وارد کنید.</p></div><form id="chatForm"><label class="sr-only" for="chatInput">پیام شما</label><input id="chatInput" type="tel" inputmode="numeric" maxlength="11" placeholder="شماره همراه، 09xxxxxxxxx" required><button class="icon-button" aria-label="ارسال پیام"><i data-lucide="send"></i></button></form></dialog>
+</body>
+</html>
