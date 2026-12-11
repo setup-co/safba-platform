@@ -331,6 +331,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .step .n { background: var(--brand); color: var(--on-brand); }
 }
 </style>
+<link rel="stylesheet" href="./sections.css">
+<script type="module" src="./sections.js"></script>
 </head>
 <body>
 
@@ -356,9 +358,12 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       </svg>
       <span>سافبا</span>
     </a>
-    <nav class="nav" aria-label="منوی اصلی">
+    <nav class="nav" id="mainNav" aria-label="منوی اصلی">
       <a href="#how">نحوه همکاری</a>
+      <a href="#services">خدمات</a>
       <a href="#calc">ماشین‌حساب صرفه‌جویی</a>
+      <a href="#license">مجوز و اعتبار</a>
+      <a href="#regulations">قوانین و مقررات</a>
       <a href="#faq">پرسش‌ها</a>
       <a href="#contact">تماس</a>
     </nav>
@@ -367,6 +372,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
       <a class="btn btn-primary" href="#contact">درخواست مشاوره</a>
+      <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mainNav">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="menu-lines" d="M4 6h16M4 12h16M4 18h16"/><path class="close-lines" d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -526,6 +534,22 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     </div>
   </section>
 
+  <section class="resource-section" id="services" aria-labelledby="servicesTitle">
+    <div class="wrap">
+      <p class="eyebrow">خدمات</p>
+      <h2 class="h2" id="servicesTitle" tabindex="-1">خدمات تأمین و مدیریت انرژی</h2>
+      <p class="lead">برای خرید برق، تأمین انرژی تجدیدپذیر و بررسی گواهی‌های انرژی.</p>
+      <div class="benefit-row resource-grid">
+        <article class="benefit"><div class="ic"><i data-lucide="zap" aria-hidden="true"></i></div><h3>خرید و تأمین برق</h3><p>بررسی مصرف و پیشنهاد تأمین برق از بورس انرژی یا قرارداد دوجانبه، متناسب با شرایط مشترک.</p><a class="resource-link" href="#calc">محاسبه صرفه‌جویی</a></article>
+        <article class="benefit"><div class="ic"><i data-lucide="leaf" aria-hidden="true"></i></div><h3>تأمین برق تجدیدپذیر</h3><p>بررسی خرید برق از تابلوی سبز بورس انرژی برای مشترکان متقاضی یا مشمول ماده ۱۶.</p><a class="resource-link" href="#contact">درخواست بررسی</a></article>
+        <article class="benefit"><div class="ic"><i data-lucide="sun" aria-hidden="true"></i></div><h3>نیروگاه خورشیدی</h3><p>بررسی شرایط محل و ظرفیت، برای ثبت درخواست احداث نیروگاه خورشیدی.</p><a class="resource-link" href="./details.html#solar">درخواست نیروگاه</a></article>
+        <article class="benefit"><div class="ic"><i data-lucide="award" aria-hidden="true"></i></div><h3>گواهی صرفه‌جویی</h3><p>راهنمایی برای بررسی شرایط دریافت و استفاده از گواهی صرفه‌جویی انرژی.</p><a class="resource-link" href="#contact">درخواست مشاوره</a></article>
+        <article class="benefit"><div class="ic"><i data-lucide="file-badge" aria-hidden="true"></i></div><h3>گواهی ظرفیت</h3><p>بررسی نیاز مشترک و شرایط تهیه گواهی ظرفیت برق.</p><a class="resource-link" href="#contact">درخواست مشاوره</a></article>
+        <article class="benefit"><div class="ic"><i data-lucide="headset" aria-hidden="true"></i></div><h3>مشاوره تخصصی انرژی</h3><p>تحلیل قبض و بررسی گزینه‌های تأمین برق پیش از خرید.</p><a class="resource-link" href="#contact">تماس با کارشناس</a></article>
+      </div>
+    </div>
+  </section>
+
   <section class="calc-sec" id="calc">
     <div class="wrap">
       <p class="eyebrow rv">ماشین‌حساب صرفه‌جویی</p>
@@ -655,6 +679,25 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       </div>
     </div>
   </section>
+  <section class="resource-section" id="license" aria-labelledby="licenseTitle">
+    <div class="wrap">
+      <p class="eyebrow">مجوز و اعتبار</p>
+      <h2 class="h2" id="licenseTitle" tabindex="-1">پروانه خرده‌فروشی برق</h2>
+      <div id="licenseRecords" class="license-record" aria-busy="true">
+        <p class="resource-state" role="status">در حال دریافت اطلاعات مجوز…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="resource-section regulations-section" id="regulations" aria-labelledby="regulationsTitle">
+    <div class="wrap">
+      <h2 class="h2" id="regulationsTitle" tabindex="-1">قوانین و مقررات</h2>
+      <p class="lead">اسناد، دستورالعمل‌ها و بخشنامه‌های منتشرشده درباره تأمین برق.</p>
+      <div id="regulationRecords" class="regulation-list" aria-busy="true">
+        <p class="resource-state" role="status">در حال دریافت اسناد…</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -669,7 +712,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   function followLegacyLink() {
     var hash = location.hash;
     if (hash === '#calculator' || hash === '#estimate') location.replace('#calc');
-    else if (['#services', '#about', '#license', '#regulations', '#solar'].includes(hash)) location.replace('./details.html' + hash);
+    else if (['#about', '#solar'].includes(hash)) location.replace('./details.html' + hash);
   }
   followLegacyLink();
   window.addEventListener('hashchange', followLegacyLink);

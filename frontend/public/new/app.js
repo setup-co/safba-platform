@@ -30,6 +30,10 @@ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&
 const titles={home:'خرید برق برای کسب‌وکار شما',calculator:'محاسبه صرفه‌جویی',services:'خدمات انرژی',about:'درباره ما',license:'مجوز و اعتبار',regulations:'قوانین و مقررات',contact:'مشاوره و ارتباط',solar:'نیروگاه خورشیدی'};
 function route(focus = false){
   const hash = location.hash.slice(1).split('?')[0];
+  if (['services', 'license', 'regulations'].includes(hash)) {
+    location.replace(`./index.html#${hash}`);
+    return;
+  }
   if (hash === 'main') { $('#main').focus(); return; }
   const name = Object.hasOwn(titles, hash) ? hash : 'home';
   $$('.view').forEach(el => { el.hidden = el.id !== `view-${name}`; });

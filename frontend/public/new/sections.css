@@ -1,0 +1,70 @@
+.site-header .nav { gap: 18px; }
+.site-header .nav a, .site-header .brand { white-space: nowrap; }
+.site-header .nav a[aria-current="location"] { color: var(--brand-ink); }
+.site-header .nav a[aria-current="location"]::after { transform: scaleX(1); }
+.nav-toggle { display: none; }
+.nav-toggle:hover { transform: none; }
+.nav-toggle .close-lines, .nav-toggle[aria-expanded="true"] .menu-lines { display: none; }
+.nav-toggle[aria-expanded="true"] .close-lines { display: inline; }
+
+.resource-section { border-top: 1px solid var(--line); }
+.resource-grid { margin-top: 32px; }
+.resource-grid .benefit { border-radius: 8px; padding: 22px; grid-template-rows: auto auto 1fr auto; }
+.resource-grid .ic { width: 42px; height: 42px; border-radius: 8px; }
+.resource-grid .ic svg { width: 22px; height: 22px; }
+.resource-link {
+  color: var(--brand-ink); justify-self: start; font-size: 14px; font-weight: 700;
+  margin-top: 4px; padding-block: 4px; text-underline-offset: 4px;
+}
+.license-record, .regulation-list { margin-top: 28px; min-height: 84px; }
+.license-document {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px; align-items: start; padding: 24px; border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--brand); border-radius: 8px; background: var(--surface);
+}
+.license-document p, .regulation-record p { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.license-document:has(.license-media[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.license-media { margin: 0; min-width: 0; }
+.license-media img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: 270px; margin-inline: auto;
+  border-radius: 6px; border: 1px solid var(--line); background: var(--bg);
+}
+.license-media figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; text-align: center; }
+.license-document .resource-button, .license-image-status { margin-top: 16px; }
+.regulations-section { background: var(--surface); }
+.regulation-list { display: grid; gap: 12px; }
+.regulation-record {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start;
+  gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}
+.resource-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--brand-ink); background: var(--brand-soft); }
+.resource-icon svg, .resource-button svg { width: 18px; height: 18px; flex: none; }
+.regulation-record h3 { margin-bottom: 4px; font-size: 17px; overflow-wrap: anywhere; }
+.regulation-record p { font-size: 14px; }
+.regulation-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.regulation-meta bdi { overflow-wrap: anywhere; }
+.resource-button.btn { min-height: 42px; padding-inline: 14px; border-radius: 8px; font-size: 14px; }
+.resource-state, .resource-error { padding: 16px 20px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); }
+.resource-error { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+
+@media (max-width: 1100px) {
+  .site-header .nav {
+    display: none; position: absolute; inset: 100% auto auto 16px; width: min(320px, calc(100% - 32px));
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top, 0px)); overflow: auto;
+    padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+    box-shadow: 0 14px 28px #0d223026;
+  }
+  .site-header .nav.is-open { display: grid; gap: 0; }
+  .site-header .nav a { padding: 8px 12px; min-height: 42px; border-radius: 6px; }
+  .site-header .nav a::after { display: none; }
+  .site-header .nav a:hover, .site-header .nav a[aria-current="location"] { background: var(--brand-soft); }
+  .nav-toggle { display: grid; }
+}
+@media (min-width: 681px) and (max-width: 960px) {
+  .resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .license-document { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .regulation-record { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; padding: 15px; }
+  .regulation-record > .btn { grid-column: 2; justify-self: start; }
+}
