@@ -621,6 +621,10 @@ dialog.chat[open] { display: flex; flex-direction: column; }
   .help-card { padding: 22px; }
 }
 
+@media screen and (max-width: 340px) {
+  #request .stack { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Print: only the calculation report */
 @media print {
   body { background: #fff !important; color: #000 !important; }
