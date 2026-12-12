@@ -115,6 +115,17 @@ section { padding-block: 76px; }
 .hero-grid > * { min-width: 0; }
 .hero h1 { font-size: clamp(32px, 5.2vw, 56px); font-weight: 800; line-height: 1.3; }
 .hero h1 em { font-style: normal; color: var(--brand-ink); background: linear-gradient(transparent 68%, color-mix(in srgb, var(--spark) 55%, transparent) 68%) no-repeat right / 0% 100%; animation: underline 1s ease-out .9s forwards; }
+.hero-titles { display: grid; align-items: end; }
+.hero-title-line {
+  grid-area: 1 / 1; min-inline-size: 0; overflow-wrap: anywhere;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .28s ease, transform .28s ease, visibility 0s linear .28s;
+}
+.hero-title-line.is-current { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.hero-rotation { display: inline-grid; place-items: center; flex: none; inline-size: 34px; block-size: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--brand-ink); cursor: pointer; }
+.hero-rotation:hover { border-color: var(--brand); }
+.hero-rotation:not([data-playing="true"]) .rotation-pause,
+.hero-rotation[data-playing="true"] .rotation-play { display: none; }
 .hero .lead { font-size: 18px; margin-top: 20px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-note { margin-top: 22px; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 20px; }
@@ -681,7 +692,14 @@ dialog.chat[open] { display: flex; flex-direction: column; }
     <div class="cue" id="cue" aria-hidden="true"><span></span></div>
     <div class="wrap hero-grid">
       <div>
-        <h1 class="fu" style="--i:0">همان برق، با <em>قبضی کمتر</em> برای کسب‌وکار شما</h1>
+        <h1 class="hero-titles fu" id="heroTitles" style="--i:0">
+          <span class="hero-title-line is-current">همان برق، با <em>قبضی کمتر</em> برای کسب‌وکار شما</span>
+          <span class="hero-title-line" aria-hidden="true">کمتر هزینه کنید و هوشمندانه برق بخرید</span>
+          <span class="hero-title-line" aria-hidden="true">سافبا پلتفرم خدمات و راهکارهای بازار برق ایران</span>
+          <span class="hero-title-line" aria-hidden="true">سافبا راهکار هوشمند خرید و تأمین برق کسب‌وکارها</span>
+          <span class="hero-title-line" aria-hidden="true">از تأمین برق صنایع و خرید از بورس انرژی تا قراردادهای دوجانبه،</span>
+          <span class="hero-title-line" aria-hidden="true">برق تجدیدپذیر و خدمات نیروگاهی؛</span>
+        </h1>
         <p class="lead fu" style="--i:1">سافبا برق تجاری و صنعتی را با قیمتی پایین‌تر از نرخ معمول به مصرف‌کنندگان می‌فروشد. برق همان است و فقط هزینه‌اش کمتر می‌شود. ببینید در ماه چقدر صرفه‌جویی می‌کنید.</p>
         <div class="hero-cta fu" style="--i:2">
           <a class="btn btn-primary" href="#calc">محاسبه صرفه‌جویی من</a>
@@ -690,6 +708,10 @@ dialog.chat[open] { display: flex; flex-direction: column; }
         <div class="hero-note fu" style="--i:3">
           <span><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>محاسبه رایگان و بدون ثبت‌نام</span>
           <span><svg class="i" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>بدون تغییر در شبکه و انشعاب</span>
+          <button type="button" class="hero-rotation" id="heroRotation" aria-controls="heroTitles" aria-label="پخش عنوان‌های بنر" title="پخش عنوان‌های بنر" hidden>
+            <svg class="rotation-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+            <svg class="rotation-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
+          </button>
         </div>
       </div>
       <div class="visual fu" style="--i:2">
@@ -1284,6 +1306,39 @@ dialog.chat[open] { display: flex; flex-direction: column; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  (function rotateHeroTitles() {
+    var lines = $$('#heroTitles .hero-title-line'), button = $('heroRotation');
+    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var index = 0, timer, playing = !motion.matches;
+
+    function schedule(delay) {
+      clearTimeout(timer);
+      if (!playing || document.hidden) return;
+      timer = setTimeout(function () {
+        var old = lines[index];
+        old.classList.remove('is-current');
+        old.setAttribute('aria-hidden', 'true');
+        index = (index + 1) % lines.length;
+        lines[index].removeAttribute('aria-hidden');
+        lines[index].classList.add('is-current');
+        schedule(5280); // Keep the new title fully visible for five seconds after the fade.
+      }, delay);
+    }
+
+    function updateControl(delay) {
+      var label = playing ? 'توقف چرخش عنوان‌های بنر' : 'ادامه چرخش عنوان‌های بنر';
+      button.dataset.playing = String(playing);
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      schedule(delay);
+    }
+    button.hidden = false;
+    button.addEventListener('click', function () { playing = !playing; updateControl(5000); });
+    document.addEventListener('visibilitychange', function () { schedule(5000); });
+    motion.addEventListener('change', function (event) { if (event.matches) { playing = false; updateControl(5000); } });
+    updateControl(5900); // The original banner entrance lasts 900 ms.
+  })();
 
   /*API:BEGIN*/
   var PREVIEW = false;
