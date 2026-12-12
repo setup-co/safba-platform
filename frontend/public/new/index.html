@@ -115,13 +115,17 @@ section { padding-block: 76px; }
 .hero-grid > * { min-width: 0; }
 .hero h1 { font-size: clamp(32px, 5.2vw, 56px); font-weight: 800; line-height: 1.3; }
 .hero h1 em { font-style: normal; color: var(--brand-ink); background: linear-gradient(transparent 68%, color-mix(in srgb, var(--spark) 55%, transparent) 68%) no-repeat right / 0% 100%; animation: underline 1s ease-out .9s forwards; }
-.hero-titles { display: grid; align-items: end; }
-.hero-title-line {
-  grid-area: 1 / 1; min-inline-size: 0; overflow-wrap: anywhere;
-  opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity .28s ease, transform .28s ease, visibility 0s linear .28s;
+.hero-titles { position: relative; display: grid; align-items: start; text-align: start; }
+.hero-title-line, .hero-typing { min-inline-size: 0; overflow-wrap: anywhere; }
+.hero-title-line { grid-area: 1 / 1; visibility: hidden; }
+.hero-title-line.is-current { visibility: visible; }
+.hero-titles.is-typing .is-current { opacity: 0; }
+.hero-typing { position: absolute; inset: 0; pointer-events: none; }
+.hero h1 .hero-typing em { animation: none; background-size: 100% 100%; }
+.hero-typing::after {
+  content: ''; display: inline-block; inline-size: 0; block-size: .75em;
+  vertical-align: -.07em; box-shadow: 0 0 0 1px var(--brand-ink);
 }
-.hero-title-line.is-current { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .hero-rotation { display: inline-grid; place-items: center; flex: none; inline-size: 34px; block-size: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--brand-ink); cursor: pointer; }
 .hero-rotation:hover { border-color: var(--brand); }
 .hero-rotation:not([data-playing="true"]) .rotation-pause,
@@ -692,13 +696,14 @@ dialog.chat[open] { display: flex; flex-direction: column; }
     <div class="cue" id="cue" aria-hidden="true"><span></span></div>
     <div class="wrap hero-grid">
       <div>
-        <h1 class="hero-titles fu" id="heroTitles" style="--i:0">
+        <h1 class="hero-titles" id="heroTitles">
           <span class="hero-title-line is-current">همان برق، با <em>قبضی کمتر</em> برای کسب‌وکار شما</span>
           <span class="hero-title-line" aria-hidden="true">کمتر هزینه کنید و هوشمندانه برق بخرید</span>
           <span class="hero-title-line" aria-hidden="true">سافبا پلتفرم خدمات و راهکارهای بازار برق ایران</span>
           <span class="hero-title-line" aria-hidden="true">سافبا راهکار هوشمند خرید و تأمین برق کسب‌وکارها</span>
           <span class="hero-title-line" aria-hidden="true">از تأمین برق صنایع و خرید از بورس انرژی تا قراردادهای دوجانبه،</span>
           <span class="hero-title-line" aria-hidden="true">برق تجدیدپذیر و خدمات نیروگاهی؛</span>
+          <span class="hero-typing" aria-hidden="true" hidden></span>
         </h1>
         <p class="lead fu" style="--i:1">سافبا برق تجاری و صنعتی را با قیمتی پایین‌تر از نرخ معمول به مصرف‌کنندگان می‌فروشد. برق همان است و فقط هزینه‌اش کمتر می‌شود. ببینید در ماه چقدر صرفه‌جویی می‌کنید.</p>
         <div class="hero-cta fu" style="--i:2">
@@ -1308,36 +1313,62 @@ dialog.chat[open] { display: flex; flex-direction: column; }
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
   (function rotateHeroTitles() {
-    var lines = $$('#heroTitles .hero-title-line'), button = $('heroRotation');
+    var heading = $('heroTitles'), lines = $$('.hero-title-line', heading);
+    var typing = heading.querySelector('.hero-typing'), button = $('heroRotation');
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('fa', { granularity: 'grapheme' }) : null;
     var index = 0, timer, playing = !motion.matches;
 
-    function schedule(delay) {
+    function holdTitle() {
       clearTimeout(timer);
-      if (!playing || document.hidden) return;
-      timer = setTimeout(function () {
-        var old = lines[index];
-        old.classList.remove('is-current');
-        old.setAttribute('aria-hidden', 'true');
-        index = (index + 1) % lines.length;
-        lines[index].removeAttribute('aria-hidden');
-        lines[index].classList.add('is-current');
-        schedule(5280); // Keep the new title fully visible for five seconds after the fade.
-      }, delay);
+      typing.hidden = true;
+      heading.classList.remove('is-typing');
+      if (playing && !document.hidden) timer = setTimeout(nextTitle, 5000);
     }
 
-    function updateControl(delay) {
+    function nextTitle() {
+      lines[index].classList.remove('is-current');
+      lines[index].setAttribute('aria-hidden', 'true');
+      index = (index + 1) % lines.length;
+      var line = lines[index];
+      line.removeAttribute('aria-hidden');
+      line.classList.add('is-current');
+      if (motion.matches) { holdTitle(); return; }
+
+      // The full titles size the grid; only the absolute overlay changes as letters are typed.
+      typing.replaceChildren.apply(typing, line.cloneNode(true).childNodes);
+      var walker = document.createTreeWalker(typing, NodeFilter.SHOW_TEXT);
+      var parts = [], node, partIndex = 0, charIndex = 0;
+      while ((node = walker.nextNode())) {
+        var chars = segmenter ? Array.from(segmenter.segment(node.data), function (item) { return item.segment; }) : Array.from(node.data);
+        if (chars.length) parts.push({ node: node, chars: chars });
+        node.data = '';
+      }
+      typing.hidden = false;
+      heading.classList.add('is-typing');
+      typeNext();
+
+      function typeNext() {
+        var part = parts[partIndex];
+        part.node.appendData(part.chars[charIndex++]);
+        if (charIndex === part.chars.length) { partIndex++; charIndex = 0; }
+        if (partIndex < parts.length) timer = setTimeout(typeNext, 36);
+        else holdTitle();
+      }
+    }
+
+    function updateControl() {
       var label = playing ? 'توقف چرخش عنوان‌های بنر' : 'ادامه چرخش عنوان‌های بنر';
       button.dataset.playing = String(playing);
       button.setAttribute('aria-label', label);
       button.title = label;
-      schedule(delay);
+      holdTitle();
     }
     button.hidden = false;
-    button.addEventListener('click', function () { playing = !playing; updateControl(5000); });
-    document.addEventListener('visibilitychange', function () { schedule(5000); });
-    motion.addEventListener('change', function (event) { if (event.matches) { playing = false; updateControl(5000); } });
-    updateControl(5900); // The original banner entrance lasts 900 ms.
+    button.addEventListener('click', function () { playing = !playing; updateControl(); });
+    document.addEventListener('visibilitychange', holdTitle);
+    motion.addEventListener('change', function (event) { if (event.matches) { playing = false; updateControl(); } });
+    updateControl();
   })();
 
   /*API:BEGIN*/
